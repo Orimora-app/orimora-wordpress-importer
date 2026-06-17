@@ -1,0 +1,70 @@
+# WordPress Adapter-Plugin (`orimora-sync`)
+
+> Eigenständiges **PHP/WordPress**-Plugin im Monorepo (wie `obsidian/`). **Kein**
+> `git init` hier — wird bei der Org-Aufteilung in ein eigenes Repo extrahiert.
+> **Quelle/Vertrag:** die öffentliche
+> Orimora-Lese-API `GET /api/v1/collections` und `GET /api/v1/documents?collectionId=…&format=markdown`.
+> Bei Vertrags-Fragen dort nachsehen, nicht raten.
+>
+> **Modell (seit 0.2): Pull / Browse-Import.** Das Plugin war früher ein
+> Webhook-Empfänger (Push); das war die falsche Richtung. Jetzt **zieht** es: ein
+> Folder-Share-Token authentifiziert nur-lesende GETs gegen Orimora; der Admin browst
+> die freigegebene Collection und importiert Docs als **Entwurf**.
+
+## Stack & Konventionen
+
+- PHP ≥ 8.1, WP ≥ 6.4, Block-Editor. Namespace `Orimora\Sync\` (PSR-4 → `src/`).
+- `declare(strict_types=1)` in jeder Datei; `defined('ABSPATH') || exit;` als Guard.
+- Tabs zum Einrücken (wie das Hauptrepo). Sprechende Namen, kleine Klassen, eine
+  Verantwortung pro Klasse.
+- Composer für Runtime-Deps (`league/commonmark`); `vendor/` ist gitignored.
+- Alle nutzersichtbaren Strings über `__()/esc_html__()` (Text-Domain `orimora-sync`).
+
+## Sicherheit (die Vertrauensgrenze)
+
+- **Kein eingehender Endpunkt mehr.** Die Vertrauensgrenze ist _ausgehend_: das
+  Plugin ruft Orimora mit dem Folder-Share-Token (`Authorization: Bearer kb_…`)
+  über die **WP-HTTP-API** (`wp_remote_get`) auf. Der Token ist nur-lesend +
+  nur-veröffentlicht (serverseitig erzwungen), kann also nichts schreiben/leaken.
+- **Token-Hygiene:** bevorzugt aus der `ORIMORA_SYNC_TOKEN`-Konstante; sonst Option
+  `orimora_sync_token` (autoload=no). Nie loggen, nie im Response/Markup ausgeben.
+- **Admin-Aktionen sind nonce- + capability-geschützt:** Verbindung speichern →
+  `manage_options`; Browse/Import → `edit_posts` (Import erzeugt Posts). Jede
+  admin-post-Aktion mit `check_admin_referer` + `current_user_can`.
+- Jede Ausgabe escapen (`esc_html/esc_url/esc_attr`), jede Eingabe sanitizen.
+
+## Feld-Ownership (design §4) — beim Import nicht verletzen
+
+- **Orimora besitzt** Titel + Rumpf. **Das CMS besitzt** Slug, Publish-Status, SEO,
+  Bild-Anpassungen. Daher: **Anlegen** = Titel+Rumpf+Initial-Slug+`draft`;
+  **Re-Import** = **nur** Titel+Rumpf (Status/Slug/Post-Type/Taxonomie unangetastet).
+- Re-Import ist explizit + **immer gewarnt** (JS-Confirm). „Neuere Version verfügbar"
+  wird on-demand berechnet (`_orimora_updated_at` vs. `updated_at` aus dem Pull).
+
+## WP-Eigenheiten
+
+- Block-Output muss valides Block-Markup sein (`<!-- wp:… -->`); Unbekanntes →
+  `core/html`-Fallback statt Datenverlust.
+- Bild-Sideload kann teuer sein → v2 in einen Action-Scheduler-Job auslagern.
+
+## Eingebaut
+
+Browse-Import unter **Tools → Orimora Import**: Ordner browsen, Docs auswählen, als
+Entwurf importieren; „bereits importiert"/„neuere Version verfügbar"-Status pro Doc.
+Bilder in die **Mediathek** (kein Hotlink; Dedup via `_orimora_src`-Meta). **Mermaid
+lokal gebündelt** (`assets/vendor/`, kein CDN; `securityLevel: 'strict'`). Verbindung
+(URL + Token) im Admin oder per `ORIMORA_SYNC_BASE_URL`/`ORIMORA_SYNC_TOKEN`-Konstante.
+
+## v1-Grenzen (bewusst)
+
+Eine Freigabe pro Site (mehrere Token-Quellen später) · Mapping-UI = JSON-Textarea
+(v2: Tabelle) · Import ist synchron im Admin-Request (v2: Action-Scheduler für viele
+Docs/Bilder) · Bild-Re-Import erzeugt in WP eine **neue** Datei (alte verwaist —
+WP-Eigenheit, §5).
+
+## Tests
+
+WP-freie Unit-Tests (`tests/`, PHPUnit): `MarkdownToBlocks` (Block-Konvertierung) und
+`OrimoraClient` (Response-Parsing). Neue sicherheits-/parsing-kritische Logik bekommt
+ebenfalls Tests. Die Feld-Ownership-Logik im `DocumentUpserter` braucht eine WP-Laufzeit
+(Integrationstest in einer WP-Test-Suite, nicht hier).

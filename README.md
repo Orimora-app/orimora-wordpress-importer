@@ -1,0 +1,76 @@
+# Orimora Sync — WordPress adapter
+
+Import **published Orimora documents** into WordPress as posts/pages by
+**browsing a folder share and pulling** them. Orimora is the source of truth for
+title + body; WordPress owns slug, publish-status, SEO and image tweaks. It pulls via the Orimora Pull-API (see the docs site).
+
+> **Status:** v0.2.0. Pull / browse-import model. Working core: read-only Pull-API
+> client (folder-share token), **Browse & Import** admin page, Markdown → Gutenberg
+> blocks, **images sideloaded into the media library**, **Mermaid bundled locally
+> (no CDN)**, per-collection mapping, field-ownership-safe re-import.
+
+## How it works
+
+```
+Orimora (folder share) ──GET /api/v1/documents?format=markdown (Bearer kb_…)──▶ WordPress (browse → import draft)
+```
+
+1. In **Orimora**, open a collection's menu → **"Connect to a service"**, target
+   **CMS** — this mints a read-only, published-only **folder-share token** (`kb_…`).
+2. In **WordPress → Settings → Orimora Sync**, paste the Orimora **URL** and the
+   **token**, and configure the per-collection mapping (post type / status / taxonomy).
+3. Go to **Tools → Orimora Import**: browse the shared folder's published documents,
+   select the ones you want, and **import as drafts**. Markdown becomes native
+   Gutenberg blocks and images are sideloaded into the media library.
+4. **Re-import** an already-imported document (when it shows "newer version
+   available"): it replaces **title + body only** — your slug, status, SEO and image
+   edits are kept (field-ownership contract).
+
+## Install (development)
+
+```bash
+cd wordpress
+composer install            # league/commonmark + dev tools
+# symlink or copy this directory into wp-content/plugins/orimora-sync
+```
+
+The connection is configured in **Settings → Orimora Sync**. The token is stored in
+an `autoload=no` option. Operators who prefer to keep secrets out of the database can
+pin them in `wp-config.php` (these override the stored values):
+
+```php
+define( 'ORIMORA_SYNC_BASE_URL', 'https://wiki.example.com' );
+define( 'ORIMORA_SYNC_TOKEN', 'kb_…' );
+```
+
+## Test
+
+```bash
+composer install
+vendor/bin/phpunit tests/   # WP-free unit tests (MarkdownToBlocks, OrimoraClient)
+```
+
+## Security
+
+- **No inbound endpoint.** The trust boundary is _outbound_: the plugin calls
+  Orimora with the folder-share token via the WordPress HTTP API. The token is
+  read-only + published-only (enforced server-side), so it can neither write nor
+  expose drafts.
+- Token is never logged or rendered. Admin actions are nonce- + capability-guarded
+  (connection: `manage_options`; import: `edit_posts`).
+
+## Field-ownership (design §4)
+
+- **Orimora owns** title + body. **WordPress owns** slug, publish-status, SEO, image
+  tweaks.
+- **First import:** title + body + initial slug + `draft`. **Re-import:** title + body
+  only — everything else is left as the editor set it. Re-import is explicit and always
+  warned.
+
+## Roadmap (v2)
+
+- **Multiple folder shares** per site (token list + per-import source).
+- **Mapping UI:** richer table instead of the JSON textarea.
+- **Async import:** offload upsert + image sideload to Action Scheduler for large folders.
+- **Image SSRF guard / re-import dedup:** restrict sideload to the configured Orimora
+  origin; help clean up orphaned image duplicates left by WP's no-in-place-replace rule.

@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Orimora\Sync\Sync;
+
+use const Orimora\Sync\META_IMAGE_SRC;
+
+defined('ABSPATH') || exit;
+
+/**
+ * Sideloads images referenced by a synced document into the WP media library so
+ * content is self-hosted (no hotlinking to Orimora). Walks the post's blocks,
+ * downloads each external `core/image` source, attaches it to the post, and
+ * rewrites the block to the local attachment (id + URL + wp-image-N class).
+ *
+ * Idempotent: an image already imported (matched by its Orimora source URL in
+ * attachment meta) is reused, so re-syncing a document does not re-download.
+ *
+ * Security: only http(s) sources are fetched. The document is from a
+ * signature-verified Orimora channel, but the fetch is still an outbound
+ * request from the WP host — operators can disable importing entirely via the
+ * `orimora_sync_import_images` filter (falls back to hotlinking).
+ */
+final class ImageImporter
+{
+	private const MAX_IMAGE_BYTES = 15728640; // 15 MB
+
+	/** Raster image types we accept → forced file extension. SVG is excluded on purpose (stored-XSS vector). */
+	private const ALLOWED_MIME = [
+		'image/jpeg' => 'jpg',
+		'image/png'  => 'png',
+		'image/gif'  => 'gif',
+		'image/webp' => 'webp',
+		'image/avif' => 'avif',
+	];
+
+	public function importForPost(int $postId, string $content): string
+	{
+		if (!apply_filters('orimora_sync_import_images', true, $postId)) {
+			return $content;
+		}
+
+		$blocks  = parse_blocks($content);
+		$changed = false;
+		$blocks  = $this->walk($blocks, $postId, $changed);
+
+		return $changed ? serialize_blocks($blocks) : $content;
+	}
+
+	/**
+	 * @param array<int,array<string,mixed>> $blocks
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function walk(array $blocks, int $postId, bool &$changed): array
+	{
+		foreach ($blocks as &$block) {
+			if (($block['blockName'] ?? '') === 'core/image') {
+				$this->processImageBlock($block, $postId, $changed);
+			}
+			if (!empty($block['innerBlocks']) && is_array($block['innerBlocks'])) {
+				$block['innerBlocks'] = $this->walk($block['innerBlocks'], $postId, $changed);
+			}
+		}
+		unset($block);
+
+		return $blocks;
+	}
+
+	/** @param array<string,mixed> $block */
+	private function processImageBlock(array &$block, int $postId, bool &$changed): void
+	{
+		$html = (string) ($block['innerHTML'] ?? '');
+		if (!preg_match('/<img\b[^>]*\ssrc="([^"]+)"/i', $html, $m)) {
+			return;
+		}
+		$src = html_entity_decode($m[1], ENT_QUOTES);
+		if (!preg_match('#^https?://#i', $src)) {
+			return; // already local or a data URI — leave it
+		}
+
+		$attachmentId = $this->sideload($src, $postId, $this->altOf($html));
+		if ($attachmentId === null) {
+			return; // download/sideload failed — keep the original (hotlinked) URL
+		}
+
+		$localUrl = wp_get_attachment_url($attachmentId);
+		if ($localUrl === false) {
+			return;
+		}
+
+		// Rewrite the inner markup: swap the URL, tag the <img> with wp-image-N.
+		$rewritten = str_replace($m[1], esc_url($localUrl), $html);
+		$rewritten = preg_replace('/<img\b/', '<img class="wp-image-' . $attachmentId . '"', $rewritten, 1);
+
+		$block['innerHTML']    = $rewritten;
+		$block['innerContent'] = [$rewritten];
+		$attrs                 = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
+		$attrs['id']           = $attachmentId;
+		$block['attrs']        = $attrs;
+		$changed               = true;
+	}
+
+	private function altOf(string $html): string
+	{
+		return preg_match('/<img\b[^>]*\salt="([^"]*)"/i', $html, $m)
+			? html_entity_decode($m[1], ENT_QUOTES)
+			: '';
+	}
+
+	/** Downloads + attaches the image, or returns an already-imported attachment id. */
+	private function sideload(string $url, int $postId, string $alt): ?int
+	{
+		$existing = $this->findBySource($url);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		// SSRF guard (H-1): wp_http_validate_url rejects private/loopback/link-local
+		// hosts and non-standard ports; wp_safe_remote_get (reject_unsafe_urls) re-
+		// validates redirect targets too, so a public URL cannot 302 to 169.254.x.x.
+		if (!wp_http_validate_url($url)) {
+			return null;
+		}
+
+		$response = wp_safe_remote_get($url, [
+			'timeout'             => 20,
+			'redirection'         => 3,
+			'limit_response_size' => self::MAX_IMAGE_BYTES,
+		]);
+		if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
+			return null;
+		}
+
+		// MIME allowlist (M-5): trust the response Content-Type, not the URL
+		// extension; reject SVG and anything non-raster.
+		$contentType = strtok((string) wp_remote_retrieve_header($response, 'content-type'), ';');
+		$mime        = strtolower(trim((string) $contentType));
+		$ext         = self::ALLOWED_MIME[$mime] ?? null;
+		if ($ext === null) {
+			return null;
+		}
+
+		$body = wp_remote_retrieve_body($response);
+		if ($body === '' || strlen($body) > self::MAX_IMAGE_BYTES) {
+			return null;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$tmp = wp_tempnam();
+		if (!$tmp) {
+			return null;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		if (file_put_contents($tmp, $body) === false) {
+			wp_delete_file($tmp);
+			return null;
+		}
+
+		// Filename extension is forced from the validated MIME, never the URL.
+		$fileArray    = ['name' => $this->filenameFor($url, $ext), 'tmp_name' => $tmp];
+		$attachmentId = media_handle_sideload($fileArray, $postId, $alt, ['test_form' => false]);
+
+		if (is_wp_error($attachmentId)) {
+			wp_delete_file($tmp);
+			return null;
+		}
+
+		update_post_meta($attachmentId, META_IMAGE_SRC, $url);
+		if ($alt !== '') {
+			update_post_meta($attachmentId, '_wp_attachment_image_alt', $alt);
+		}
+
+		return (int) $attachmentId;
+	}
+
+	private function findBySource(string $url): ?int
+	{
+		$existing = get_posts([
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'meta_key'       => META_IMAGE_SRC,
+			'meta_value'     => $url,
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		]);
+
+		return $existing ? (int) $existing[0] : null;
+	}
+
+	private function filenameFor(string $url, string $ext): string
+	{
+		$path = (string) wp_parse_url($url, PHP_URL_PATH);
+		$base = sanitize_file_name(pathinfo(basename($path), PATHINFO_FILENAME));
+		if ($base === '') {
+			$base = 'orimora-image';
+		}
+
+		return $base . '.' . $ext;
+	}
+}

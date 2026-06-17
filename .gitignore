@@ -1,0 +1,6 @@
+# Part of the Orimora monorepo only — do not run `git init` here (no nested repo).
+# Will be extracted to its own repo when the monorepo is split into the org.
+/vendor/
+/composer.lock
+.phpunit.result.cache
+.DS_Store
