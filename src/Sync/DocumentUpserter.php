@@ -39,7 +39,7 @@ final class DocumentUpserter
 		}
 
 		$existingId = $this->findExisting($orimoraId);
-		$updatedAt  = (string) ($document['updated_at'] ?? '');
+		$updatedAt  = self::updatedAtOf($document);
 		$created    = $existingId === null;
 
 		// Folder-pull serves the body as `markdownText`; tolerate `content` too.
@@ -52,10 +52,9 @@ final class DocumentUpserter
 		$blocks = (new MarkdownToBlocks(Settings::baseUrl()))->convert($markdown);
 
 		if ($created) {
-			$mapping = Settings::mappingFor(
-				isset($document['collection_slug']) ? (string) $document['collection_slug'] : null,
-				isset($document['collection_id']) ? (string) $document['collection_id'] : null,
-			);
+			// The v1 API has no collection slug and keys the id as `collectionId`
+			// (camelCase). Match by id — which is what the mapping editor stores.
+			$mapping = Settings::mappingFor(null, self::collectionIdOf($document));
 			$postId = $this->insertPost($document, $blocks, $mapping);
 			$this->applyTaxonomy($postId, $mapping);
 		} else {
@@ -78,6 +77,39 @@ final class DocumentUpserter
 		}
 
 		return ['postId' => $postId, 'created' => $created];
+	}
+
+	/**
+	 * The owning collection id of a v1 document. The API keys it as `collectionId`
+	 * (Drizzle camelCase); a snake_case fallback keeps us robust to API shape
+	 * changes. WP-free, so it is unit-testable.
+	 *
+	 * @param array<string,mixed> $document
+	 */
+	public static function collectionIdOf(array $document): ?string
+	{
+		foreach (['collectionId', 'collection_id'] as $key) {
+			if (isset($document[$key]) && (string) $document[$key] !== '') {
+				return (string) $document[$key];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The document's update marker (drives "newer version available"). The API
+	 * keys it as `updatedAt` (camelCase); snake_case fallback for robustness.
+	 *
+	 * @param array<string,mixed> $document
+	 */
+	public static function updatedAtOf(array $document): string
+	{
+		foreach (['updatedAt', 'updated_at'] as $key) {
+			if (isset($document[$key]) && (string) $document[$key] !== '') {
+				return (string) $document[$key];
+			}
+		}
+		return '';
 	}
 
 	/**

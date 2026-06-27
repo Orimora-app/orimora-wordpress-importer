@@ -140,7 +140,7 @@ final class ImportPage
 			if ($id === '') {
 				continue;
 			}
-			[$badge, $isReimport] = $this->status($upserter, $id, (string) ($doc['updated_at'] ?? ''));
+			[$badge, $isReimport] = $this->status($upserter, $id, DocumentUpserter::updatedAtOf($doc));
 
 			printf(
 				'<tr><th scope="row" class="check-column"><input type="checkbox" name="orimora_docs[]" value="%s" data-reimport="%s" /></th><td>%s</td><td>%s</td></tr>',
@@ -192,7 +192,8 @@ final class ImportPage
 
 		if ($collectionId !== '' && $selected !== []) {
 			try {
-				$docs = OrimoraClient::fromSettings()->documents($collectionId);
+				// Import needs the bodies → request markdown here (the list view does not).
+				$docs = OrimoraClient::fromSettings()->documents($collectionId, true);
 				$byId = [];
 				foreach ($docs as $doc) {
 					$byId[(string) ($doc['id'] ?? '')] = $doc;

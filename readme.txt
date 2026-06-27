@@ -4,7 +4,7 @@ Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -47,6 +47,14 @@ Features:
 5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
 == Changelog ==
+
+= 0.3.2 =
+* Fix: per-collection mapping never applied — the importer read the document's
+  collection/updated fields as snake_case, but the API sends camelCase
+  (collectionId / updatedAt). Mappings now match by collection id (what the editor
+  stores) and "newer version available" is detected correctly.
+* Perf: the Import list no longer downloads full document bodies just to render
+  the title/status checklist — markdown is fetched only at import time.
 
 = 0.3.1 =
 * Fix: fatal error when opening the Orimora admin pages — the asset enqueue

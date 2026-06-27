@@ -51,21 +51,28 @@ final class OrimoraClient
 	}
 
 	/**
-	 * Published documents of a collection, as Markdown (offset-paginated, all pages).
+	 * Published documents of a collection (offset-paginated, all pages).
+	 *
+	 * `$withMarkdown` controls whether each row carries its full `markdownText`
+	 * body. The browse/list view only needs id/title/updatedAt, so it omits the
+	 * (potentially large) bodies; the import step requests them.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
-	public function documents(string $collectionId): array
+	public function documents(string $collectionId, bool $withMarkdown = false): array
 	{
 		$docs   = [];
 		$offset = 0;
 		do {
-			$decoded = $this->get('/api/v1/documents', [
+			$query = [
 				'collectionId' => $collectionId,
-				'format'       => 'markdown',
 				'limit'        => (string) self::PAGE,
 				'offset'       => (string) $offset,
-			]);
+			];
+			if ($withMarkdown) {
+				$query['format'] = 'markdown';
+			}
+			$decoded = $this->get('/api/v1/documents', $query);
 			$page  = self::extractData($decoded);
 			$docs  = array_merge($docs, $page);
 			$total = is_int($decoded['total'] ?? null) ? (int) $decoded['total'] : count($docs);
