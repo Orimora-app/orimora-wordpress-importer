@@ -4,7 +4,7 @@ Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 0.2.1
+Stable tag: 0.3.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -47,6 +47,11 @@ Features:
 5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
 == Changelog ==
+
+= 0.3.1 =
+* Fix: fatal error when opening the Orimora admin pages — the asset enqueue
+  referenced the global ORIMORA_SYNC_URL define as a namespaced constant. Added a
+  smoke test for the enqueue path.
 
 = 0.3.0 =
 * Consolidated admin UI: one top-level "Orimora" menu with Import / Mapping /

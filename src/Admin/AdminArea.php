@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Orimora\Sync\Admin;
 
 use const Orimora\Sync\VERSION;
-use const Orimora\Sync\ORIMORA_SYNC_URL;
 
 defined('ABSPATH') || exit;
 
@@ -91,7 +90,7 @@ final class AdminArea
 		if (str_contains($hook, 'orimora')) {
 			wp_enqueue_style(
 				'orimora-sync-admin',
-				ORIMORA_SYNC_URL . 'assets/css/orimora-admin.css',
+				\ORIMORA_SYNC_URL . 'assets/css/orimora-admin.css',
 				[],
 				VERSION
 			);
@@ -100,7 +99,7 @@ final class AdminArea
 		if ($hook === $this->importHook) {
 			wp_enqueue_script(
 				'orimora-sync-import',
-				ORIMORA_SYNC_URL . 'assets/js/orimora-import-admin.js',
+				\ORIMORA_SYNC_URL . 'assets/js/orimora-import-admin.js',
 				[],
 				VERSION,
 				true
@@ -116,7 +115,7 @@ final class AdminArea
 		if ($hook === $this->mappingHook) {
 			wp_enqueue_script(
 				'orimora-sync-mapping',
-				ORIMORA_SYNC_URL . 'assets/js/orimora-mapping-admin.js',
+				\ORIMORA_SYNC_URL . 'assets/js/orimora-mapping-admin.js',
 				[],
 				VERSION,
 				true
