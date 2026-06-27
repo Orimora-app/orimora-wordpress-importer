@@ -1,0 +1,34 @@
+/* Minimal, native-feeling polish for the Orimora admin area. */
+
+.orimora-admin .orimora-card {
+	max-width: 900px;
+	margin-top: 16px;
+	padding: 4px 20px 16px;
+}
+
+.orimora-admin .orimora-status {
+	margin: 8px 0 12px;
+	color: #50575e;
+}
+
+.orimora-admin .orimora-status .dashicons-yes-alt {
+	color: #00a32a;
+}
+
+.orimora-admin .orimora-status .dashicons-warning {
+	color: #dba617;
+}
+
+.orimora-admin .orimora-map-table td {
+	vertical-align: middle;
+}
+
+.orimora-admin .orimora-map-table select,
+.orimora-admin .orimora-map-table input[type='text'] {
+	width: 100%;
+	max-width: 220px;
+}
+
+.orimora-admin .orimora-remove-row {
+	color: #b32d2e;
+}

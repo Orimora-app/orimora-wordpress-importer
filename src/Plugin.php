@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Orimora\Sync;
 
-use Orimora\Sync\Admin\BrowseImportPage;
+use Orimora\Sync\Admin\AdminArea;
 use Orimora\Sync\Frontend\Mermaid;
-use Orimora\Sync\Settings\SettingsPage;
 
 defined('ABSPATH') || exit;
 
 /**
  * Plugin bootstrap. Pull model (design §7): there is NO inbound endpoint — the
  * plugin only browses + imports from a folder share. Moving parts:
- *   - the admin "Browse & Import" page (Tools → Orimora Import),
- *   - the admin settings page (connection + per-collection mapping),
+ *   - the consolidated "Orimora" admin area (Import / Mapping / Connection),
  *   - the front-end Mermaid renderer.
  */
 final class Plugin
@@ -39,8 +37,7 @@ final class Plugin
 		(new Mermaid())->register();
 
 		if (is_admin()) {
-			(new SettingsPage())->register();
-			(new BrowseImportPage())->register();
+			(new AdminArea())->register();
 		}
 	}
 }

@@ -42,10 +42,22 @@ Features:
    activate.
 3. In Orimora, open a collection menu -> "Connect to a service" (target: CMS) to
    mint a folder-share token.
-4. Under Settings -> Orimora Sync, paste the Orimora URL + token and configure the mapping.
-5. Go to Tools -> Orimora Import to browse the folder and import documents as drafts.
+4. Under Orimora -> Connection, paste the Orimora URL + token; configure the mapping
+   under Orimora -> Mapping.
+5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
 == Changelog ==
+
+= 0.3.0 =
+* Consolidated admin UI: one top-level "Orimora" menu with Import / Mapping /
+  Connection sub-pages (replacing Settings -> Orimora Sync + Tools -> Orimora
+  Import). Import stays available to editors; Mapping + Connection are admin-only.
+* Mapping is now a row-based editor with dropdowns (collection / post type / status
+  / taxonomy) instead of a raw-JSON textarea. Existing settings are preserved.
+
+= 0.2.1 =
+* Image import + Mermaid bundling fixes; version bump so installed builds are
+  verifiable.
 
 = 0.2.0 =
 * Reworked from webhook-push to pull / browse-import: read-only Pull-API client

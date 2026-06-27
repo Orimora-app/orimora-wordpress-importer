@@ -13,34 +13,18 @@ use const Orimora\Sync\META_UPDATED;
 defined('ABSPATH') || exit;
 
 /**
- * Tools → Orimora Import: browse the shared folder's published documents and
- * import the selected ones as drafts (pull). Re-import is explicit and always
- * warned (it replaces title + body — the editor owns everything else, §4/§5).
+ * Orimora → Import: browse the shared folder's published documents and import the
+ * selected ones as drafts (pull). Re-import is explicit and always warned (it
+ * replaces title + body — the editor owns everything else, §4/§5).
  *
- * Capability: `edit_posts` (importing creates posts). Connection config lives on
- * the admin-only settings page.
+ * Capability: `edit_posts` (importing creates posts). The connection/token lives
+ * on the admin-only Connection page.
  */
-final class BrowseImportPage
+final class ImportPage
 {
-	private const PAGE_SLUG     = 'orimora-import';
-	private const IMPORT_ACTION = 'orimora_sync_import';
-
-	public function register(): void
-	{
-		add_action('admin_menu', [$this, 'addMenu']);
-		add_action('admin_post_' . self::IMPORT_ACTION, [$this, 'handleImport']);
-	}
-
-	public function addMenu(): void
-	{
-		add_management_page(
-			__('Orimora Import', 'orimora-sync'),
-			__('Orimora Import', 'orimora-sync'),
-			'edit_posts',
-			self::PAGE_SLUG,
-			[$this, 'render']
-		);
-	}
+	/** Top-level menu slug; also the Import sub-page slug. */
+	public const SLUG = 'orimora';
+	public const ACTION = 'orimora_sync_import';
 
 	public function render(): void
 	{
@@ -48,29 +32,27 @@ final class BrowseImportPage
 			return;
 		}
 
-		echo '<div class="wrap">';
+		echo '<div class="wrap orimora-admin">';
 		echo '<h1>' . esc_html__('Orimora Import', 'orimora-sync') . '</h1>';
 
+		$this->renderConnectionStatus();
 		$this->renderFlash();
 
 		if (!Settings::hasConnection()) {
 			printf(
 				'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div></div>',
 				esc_html__('No Orimora connection configured yet.', 'orimora-sync'),
-				esc_url(admin_url('options-general.php?page=orimora-sync')),
-				esc_html__('Configure it in Settings → Orimora Sync.', 'orimora-sync')
+				esc_url(admin_url('admin.php?page=' . ConnectionPage::SLUG)),
+				esc_html__('Set it up under Orimora → Connection.', 'orimora-sync')
 			);
 			return;
 		}
 
 		try {
-			$client      = OrimoraClient::fromSettings();
+			$client = OrimoraClient::fromSettings();
 			$collections = $client->collections();
 		} catch (\RuntimeException $e) {
-			printf(
-				'<div class="notice notice-error"><p>%s</p></div></div>',
-				esc_html($e->getMessage())
-			);
+			printf('<div class="notice notice-error"><p>%s</p></div></div>', esc_html($e->getMessage()));
 			return;
 		}
 
@@ -88,13 +70,39 @@ final class BrowseImportPage
 		echo '</div>';
 	}
 
+	private function renderConnectionStatus(): void
+	{
+		$url = Settings::baseUrl();
+		echo '<div class="orimora-status">';
+		if (Settings::hasConnection()) {
+			printf(
+				'<span class="dashicons dashicons-yes-alt"></span> %s <code>%s</code>',
+				esc_html__('Connected to', 'orimora-sync'),
+				esc_html($url)
+			);
+		} else {
+			printf(
+				'<span class="dashicons dashicons-warning"></span> %s',
+				esc_html__('Not connected.', 'orimora-sync')
+			);
+		}
+		if (current_user_can('manage_options')) {
+			printf(
+				' &middot; <a href="%s">%s</a>',
+				esc_url(admin_url('admin.php?page=' . ConnectionPage::SLUG)),
+				esc_html__('Connection settings', 'orimora-sync')
+			);
+		}
+		echo '</div>';
+	}
+
 	/**
 	 * @param array<string,mixed> $collection
 	 */
 	private function renderCollection(OrimoraClient $client, array $collection): void
 	{
 		$collectionId = (string) ($collection['id'] ?? '');
-		$name         = (string) ($collection['name'] ?? __('(untitled folder)', 'orimora-sync'));
+		$name = (string) ($collection['name'] ?? __('(untitled folder)', 'orimora-sync'));
 		if ($collectionId === '') {
 			return;
 		}
@@ -115,19 +123,19 @@ final class BrowseImportPage
 
 		$upserter = new DocumentUpserter();
 
-		echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" onsubmit="return orimoraConfirmImport(this);">';
-		echo '<input type="hidden" name="action" value="' . esc_attr(self::IMPORT_ACTION) . '" />';
+		echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="orimora-import-form">';
+		echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '" />';
 		echo '<input type="hidden" name="collection_id" value="' . esc_attr($collectionId) . '" />';
-		wp_nonce_field(self::IMPORT_ACTION);
+		wp_nonce_field(self::ACTION);
 
 		echo '<table class="widefat striped"><thead><tr>';
-		echo '<td class="check-column"><input type="checkbox" onclick="orimoraToggleAll(this)" /></td>';
+		echo '<td class="check-column"><input type="checkbox" class="orimora-toggle-all" /></td>';
 		echo '<th>' . esc_html__('Title', 'orimora-sync') . '</th>';
 		echo '<th>' . esc_html__('Status', 'orimora-sync') . '</th>';
 		echo '</tr></thead><tbody>';
 
 		foreach ($docs as $doc) {
-			$id    = (string) ($doc['id'] ?? '');
+			$id = (string) ($doc['id'] ?? '');
 			$title = (string) ($doc['title'] ?? '(untitled)');
 			if ($id === '') {
 				continue;
@@ -146,8 +154,6 @@ final class BrowseImportPage
 		echo '</tbody></table>';
 		submit_button(__('Import selected as drafts', 'orimora-sync'), 'primary');
 		echo '</form>';
-
-		$this->renderConfirmScript();
 	}
 
 	/**
@@ -173,21 +179,21 @@ final class BrowseImportPage
 		if (!current_user_can('edit_posts')) {
 			wp_die(esc_html__('Insufficient permissions.', 'orimora-sync'), '', ['response' => 403]);
 		}
-		check_admin_referer(self::IMPORT_ACTION);
+		check_admin_referer(self::ACTION);
 
 		$collectionId = isset($_POST['collection_id']) ? sanitize_text_field(wp_unslash($_POST['collection_id'])) : '';
-		$selected     = isset($_POST['orimora_docs']) && is_array($_POST['orimora_docs'])
+		$selected = isset($_POST['orimora_docs']) && is_array($_POST['orimora_docs'])
 			? array_map(static fn ($v): string => sanitize_text_field((string) $v), wp_unslash($_POST['orimora_docs']))
 			: [];
 
 		$created = 0;
 		$updated = 0;
-		$failed  = 0;
+		$failed = 0;
 
 		if ($collectionId !== '' && $selected !== []) {
 			try {
-				$docs     = OrimoraClient::fromSettings()->documents($collectionId);
-				$byId     = [];
+				$docs = OrimoraClient::fromSettings()->documents($collectionId);
+				$byId = [];
 				foreach ($docs as $doc) {
 					$byId[(string) ($doc['id'] ?? '')] = $doc;
 				}
@@ -211,12 +217,12 @@ final class BrowseImportPage
 
 		wp_safe_redirect(add_query_arg(
 			[
-				'page'            => self::PAGE_SLUG,
+				'page' => self::SLUG,
 				'orimora_created' => $created,
 				'orimora_updated' => $updated,
-				'orimora_failed'  => $failed,
+				'orimora_failed' => $failed,
 			],
-			admin_url('tools.php')
+			admin_url('admin.php')
 		));
 		exit;
 	}
@@ -228,7 +234,7 @@ final class BrowseImportPage
 		}
 		$created = isset($_GET['orimora_created']) ? (int) $_GET['orimora_created'] : 0;
 		$updated = isset($_GET['orimora_updated']) ? (int) $_GET['orimora_updated'] : 0;
-		$failed  = isset($_GET['orimora_failed']) ? (int) $_GET['orimora_failed'] : 0;
+		$failed = isset($_GET['orimora_failed']) ? (int) $_GET['orimora_failed'] : 0;
 
 		$class = $failed > 0 ? 'notice-warning' : 'notice-success';
 		printf(
@@ -242,20 +248,5 @@ final class BrowseImportPage
 				$failed
 			))
 		);
-	}
-
-	private function renderConfirmScript(): void
-	{
-		static $printed = false;
-		if ($printed) {
-			return;
-		}
-		$printed = true;
-
-		$confirmMsg = esc_js(__('Re-import selected documents? This replaces their title and body in WordPress (your slug, status and SEO are kept).', 'orimora-sync'));
-		echo '<script>
-function orimoraToggleAll(cb){document.querySelectorAll(\'input[name="orimora_docs[]"]\').forEach(function(c){c.checked=cb.checked;});}
-function orimoraConfirmImport(form){var any=false,re=false;form.querySelectorAll(\'input[name="orimora_docs[]"]:checked\').forEach(function(c){any=true;if(c.dataset.reimport==="1")re=true;});if(!any)return false;if(re)return window.confirm("' . $confirmMsg . '");return true;}
-</script>';
 	}
 }
