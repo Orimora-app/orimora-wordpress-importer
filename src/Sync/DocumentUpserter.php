@@ -49,7 +49,7 @@ final class DocumentUpserter
 		} elseif (is_string($document['content'] ?? null)) {
 			$markdown = (string) $document['content'];
 		}
-		$blocks = (new MarkdownToBlocks())->convert($markdown);
+		$blocks = (new MarkdownToBlocks(Settings::baseUrl()))->convert($markdown);
 
 		if ($created) {
 			$mapping = Settings::mappingFor(
@@ -69,8 +69,10 @@ final class DocumentUpserter
 			update_post_meta($postId, META_UPDATED, $updatedAt);
 		}
 
-		// Sideload images now that the post (attachment parent) exists.
-		$withMedia = (new ImageImporter())->importForPost($postId, $blocks);
+		// Sideload images now that the post (attachment parent) exists. The importer
+		// needs the connection: Orimora attachments require the folder-share token.
+		$withMedia = (new ImageImporter(Settings::baseUrl(), Settings::token()))
+			->importForPost($postId, $blocks);
 		if ($withMedia !== $blocks) {
 			wp_update_post(['ID' => $postId, 'post_content' => $withMedia]);
 		}

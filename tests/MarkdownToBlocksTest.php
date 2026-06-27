@@ -88,4 +88,30 @@ final class MarkdownToBlocksTest extends TestCase
 		self::assertStringContainsString('<!-- wp:heading', $out);
 		self::assertStringNotContainsString('wp:core/', $out);
 	}
+
+	public function testRelativeImageSrcIsAbsolutizedAgainstBaseUrl(): void
+	{
+		// Orimora's Pull-API emits relative attachment paths; with a base URL they
+		// must become absolute so the image importer can fetch + sideload them.
+		$out = (new MarkdownToBlocks('https://wiki.example.com'))
+			->convert('![cat](/uploads/attachments/team/cat.png)');
+
+		self::assertStringContainsString('<!-- wp:image -->', $out);
+		self::assertStringContainsString(
+			'src="https://wiki.example.com/uploads/attachments/team/cat.png"',
+			$out
+		);
+	}
+
+	public function testImageSrcLeftUntouchedWithoutBaseUrlOrWhenAbsolute(): void
+	{
+		// No base URL → relative stays relative (existing behaviour).
+		$rel = (new MarkdownToBlocks())->convert('![x](/uploads/a.png)');
+		self::assertStringContainsString('src="/uploads/a.png"', $rel);
+
+		// Already-absolute is never double-prefixed, even with a base URL set.
+		$abs = (new MarkdownToBlocks('https://wiki.example.com'))
+			->convert('![x](https://cdn.example.com/a.png)');
+		self::assertStringContainsString('src="https://cdn.example.com/a.png"', $abs);
+	}
 }

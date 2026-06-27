@@ -28,6 +28,15 @@ final class MarkdownToBlocks
 {
 	private const ROOT_ID = 'orimora-root';
 
+	/**
+	 * @param string $baseUrl Orimora base URL used to absolutize relative image
+	 *                        paths (`/uploads/attachments/…`) that the Pull-API
+	 *                        emits. Empty leaves sources untouched.
+	 */
+	public function __construct(private readonly string $baseUrl = '')
+	{
+	}
+
 	public function convert(string $markdown): string
 	{
 		if (trim($markdown) === '') {
@@ -144,13 +153,24 @@ final class MarkdownToBlocks
 
 	private function imageBlock(DOMElement $img): string
 	{
-		// v1: hotlink the absolute Orimora URL. v2: sideload into the media
-		// library and rewrite to a local attachment.
-		$src = $img->getAttribute('src');
+		// Orimora's Pull-API emits relative attachment paths (/uploads/attachments/…).
+		// Absolutize them against the base URL so ImageImporter can fetch + sideload
+		// them into the media library (and any hotlink fallback still resolves).
+		$src = $this->absolutize($img->getAttribute('src'));
 		$alt = $img->getAttribute('alt');
 		$html = '<figure class="wp-block-image"><img src="' . esc_url($src) . '" alt="' . esc_attr($alt) . '"/></figure>';
 
 		return $this->block('core/image', [], $html);
+	}
+
+	/** Prefixes a root-relative path with the base URL; leaves absolute/other URLs as-is. */
+	private function absolutize(string $src): string
+	{
+		if ($this->baseUrl !== '' && str_starts_with($src, '/') && !str_starts_with($src, '//')) {
+			return $this->baseUrl . $src;
+		}
+
+		return $src;
 	}
 
 	/**

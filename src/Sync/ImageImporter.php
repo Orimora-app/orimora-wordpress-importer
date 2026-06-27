@@ -35,6 +35,19 @@ final class ImageImporter
 		'image/avif' => 'avif',
 	];
 
+	/**
+	 * @param string $baseUrl Orimora base URL. Images on this host are fetched with
+	 *                        the folder-share token (attachments require auth) and
+	 *                        without the SSRF guard (operator-trusted, like the API
+	 *                        client) so a self-hosted/private Orimora works too.
+	 * @param string $token   Folder-share token, sent ONLY to the Orimora host.
+	 */
+	public function __construct(
+		private readonly string $baseUrl = '',
+		private readonly string $token = ''
+	) {
+	}
+
 	public function importForPost(int $postId, string $content): string
 	{
 		if (!apply_filters('orimora_sync_import_images', true, $postId)) {
@@ -116,19 +129,8 @@ final class ImageImporter
 			return $existing;
 		}
 
-		// SSRF guard (H-1): wp_http_validate_url rejects private/loopback/link-local
-		// hosts and non-standard ports; wp_safe_remote_get (reject_unsafe_urls) re-
-		// validates redirect targets too, so a public URL cannot 302 to 169.254.x.x.
-		if (!wp_http_validate_url($url)) {
-			return null;
-		}
-
-		$response = wp_safe_remote_get($url, [
-			'timeout'             => 20,
-			'redirection'         => 3,
-			'limit_response_size' => self::MAX_IMAGE_BYTES,
-		]);
-		if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
+		$response = $this->fetch($url);
+		if ($response === null) {
 			return null;
 		}
 
@@ -175,6 +177,52 @@ final class ImageImporter
 		}
 
 		return (int) $attachmentId;
+	}
+
+	/**
+	 * Fetches the image. For the operator-configured Orimora host the attachment
+	 * requires auth, so the folder-share token is sent and the host is trusted for
+	 * outbound (no SSRF guard — same as the API client, and so a private/self-hosted
+	 * Orimora works). Every other host keeps the SSRF guard and never sees the token.
+	 *
+	 * @return array<string,mixed>|null the WP HTTP response, or null on any failure
+	 */
+	private function fetch(string $url): ?array
+	{
+		$args = [
+			'timeout'             => 20,
+			'redirection'         => 3,
+			'limit_response_size' => self::MAX_IMAGE_BYTES,
+		];
+
+		if ($this->baseUrl !== '' && $this->sameHost($url, $this->baseUrl)) {
+			if ($this->token !== '') {
+				$args['headers'] = ['Authorization' => 'Bearer ' . $this->token];
+			}
+			$response = wp_remote_get($url, $args);
+		} else {
+			// SSRF guard (H-1): reject private/loopback/link-local hosts + odd ports;
+			// wp_safe_remote_get re-validates redirect targets too.
+			if (!wp_http_validate_url($url)) {
+				return null;
+			}
+			$response = wp_safe_remote_get($url, $args);
+		}
+
+		if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
+			return null;
+		}
+
+		return $response;
+	}
+
+	/** True when both URLs resolve to the same (case-insensitive) host. */
+	private function sameHost(string $a, string $b): bool
+	{
+		$ha = strtolower((string) wp_parse_url($a, PHP_URL_HOST));
+		$hb = strtolower((string) wp_parse_url($b, PHP_URL_HOST));
+
+		return $ha !== '' && $ha === $hb;
 	}
 
 	private function findBySource(string $url): ?int
