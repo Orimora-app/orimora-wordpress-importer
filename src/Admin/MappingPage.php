@@ -326,6 +326,7 @@ final class MappingPage
 			}
 		}
 
-		return array_values($clean);
+		// $clean is built with [] so it is already a 0-indexed list.
+		return $clean;
 	}
 }

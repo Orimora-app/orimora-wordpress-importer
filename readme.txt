@@ -4,7 +4,7 @@ Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -47,6 +47,15 @@ Features:
 5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
 == Changelog ==
+
+= 0.3.3 =
+* Hardening: PHPStan (level 5, WordPress stubs) added to CI — catches undefined
+  symbols (the class of fatal seen in 0.3.0/0.3.1) before release. CI now runs on
+  PHP 8.2.
+* Perf: browse/list API calls are cached briefly (transient) and use a shorter
+  timeout, so the admin pages stay responsive (the import step stays uncached).
+* Security: warn on the Connection page when the Orimora URL is not HTTPS (the
+  token would otherwise travel in clear text).
 
 = 0.3.2 =
 * Fix: per-collection mapping never applied — the importer read the document's

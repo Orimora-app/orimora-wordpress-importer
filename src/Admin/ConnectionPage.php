@@ -36,6 +36,14 @@ final class ConnectionPage
 				. '</p></div>';
 		}
 
+		// Token is sent as a Bearer header — over http it would travel in clear text.
+		$storedUrl = Settings::baseUrl();
+		if ($storedUrl !== '' && wp_parse_url($storedUrl, PHP_URL_SCHEME) !== 'https') {
+			echo '<div class="notice notice-warning"><p>'
+				. esc_html__('The Orimora URL is not HTTPS — the folder-share token would be sent in clear text. Use an https:// URL.', 'orimora-sync')
+				. '</p></div>';
+		}
+
 		echo '<div class="card orimora-card">';
 		echo '<p>' . esc_html__('Create a folder share in Orimora (collection menu → “Connect to a service”, target “CMS”), then paste its base URL and read token here.', 'orimora-sync') . '</p>';
 

@@ -1,0 +1,21 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 5
+    phpVersion: 80200
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+    # Runtime/operator-set values — don't assume the bootstrap's placeholder value.
+    dynamicConstantNames:
+        - ORIMORA_SYNC_URL
+        - ORIMORA_SYNC_FILE
+        - ORIMORA_SYNC_BASE_URL
+        - ORIMORA_SYNC_TOKEN
+    paths:
+        - orimora-sync.php
+        - uninstall.php
+        - src
+    # Plugin constants (VERSION, OPTION_KEY, …) + the ORIMORA_SYNC_* defines live in
+    # orimora-sync.php, which is in `paths`, so PHPStan resolves them. The WordPress
+    # extension provides the WP function/class/constant stubs.

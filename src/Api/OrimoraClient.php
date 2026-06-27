@@ -23,6 +23,10 @@ final class OrimoraClient
 {
 	private const PAGE = 100;
 	private const TIMEOUT = 20;
+	/** Shorter timeout for read-only browse/list calls so the admin UI stays snappy. */
+	private const LIST_TIMEOUT = 8;
+	/** Transient TTL (seconds) for cached browse/list responses. */
+	private const LIST_CACHE_TTL = 120;
 
 	public function __construct(
 		private readonly string $baseUrl,
@@ -47,7 +51,9 @@ final class OrimoraClient
 	 */
 	public function collections(): array
 	{
-		return self::extractData($this->get('/api/v1/collections'));
+		return self::extractData(
+			$this->get('/api/v1/collections', [], self::LIST_CACHE_TTL, self::LIST_TIMEOUT)
+		);
 	}
 
 	/**
@@ -61,6 +67,11 @@ final class OrimoraClient
 	 */
 	public function documents(string $collectionId, bool $withMarkdown = false): array
 	{
+		// The import step (withMarkdown) must be fresh + allow the full timeout; the
+		// list view can be cached and time out sooner.
+		$ttl     = $withMarkdown ? 0 : self::LIST_CACHE_TTL;
+		$timeout = $withMarkdown ? self::TIMEOUT : self::LIST_TIMEOUT;
+
 		$docs   = [];
 		$offset = 0;
 		do {
@@ -72,7 +83,7 @@ final class OrimoraClient
 			if ($withMarkdown) {
 				$query['format'] = 'markdown';
 			}
-			$decoded = $this->get('/api/v1/documents', $query);
+			$decoded = $this->get('/api/v1/documents', $query, $ttl, $timeout);
 			$page  = self::extractData($decoded);
 			$docs  = array_merge($docs, $page);
 			$total = is_int($decoded['total'] ?? null) ? (int) $decoded['total'] : count($docs);
@@ -85,10 +96,15 @@ final class OrimoraClient
 	/**
 	 * GET a JSON endpoint. Throws on transport error, non-2xx, or invalid JSON.
 	 *
+	 * `$cacheTtl > 0` serves/stores the decoded body in a transient (read-only
+	 * browse calls). The cache key folds in the base URL + token, so a connection
+	 * change naturally bypasses stale entries (the token is hashed into the key,
+	 * never stored). `$timeout` overrides the default request timeout.
+	 *
 	 * @param array<string,string> $query
 	 * @return array<string,mixed>
 	 */
-	private function get(string $path, array $query = []): array
+	private function get(string $path, array $query = [], int $cacheTtl = 0, int $timeout = self::TIMEOUT): array
 	{
 		if (!$this->isConfigured()) {
 			throw new \RuntimeException(__('Orimora connection is not configured.', 'orimora-sync'));
@@ -99,8 +115,17 @@ final class OrimoraClient
 			$url .= '?' . http_build_query($query);
 		}
 
+		$cacheKey = '';
+		if ($cacheTtl > 0) {
+			$cacheKey = 'orimora_sync_c_' . md5($this->baseUrl . '|' . $this->token . '|' . $url);
+			$cached = get_transient($cacheKey);
+			if (is_array($cached)) {
+				return $cached;
+			}
+		}
+
 		$res = wp_remote_get($url, [
-			'timeout' => self::TIMEOUT,
+			'timeout' => $timeout,
 			'headers' => [
 				'Authorization' => 'Bearer ' . $this->token,
 				'Accept'        => 'application/json',
@@ -125,7 +150,12 @@ final class OrimoraClient
 			);
 		}
 
-		return self::decodeBody($body);
+		$decoded = self::decodeBody($body);
+		if ($cacheTtl > 0) {
+			set_transient($cacheKey, $decoded, $cacheTtl);
+		}
+
+		return $decoded;
 	}
 
 	/**

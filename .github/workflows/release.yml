@@ -38,6 +38,8 @@ jobs:
             --exclude='composer.lock' \
             --exclude='phpunit.xml.dist' \
             --exclude='.phpunit.result.cache' \
+            --exclude='phpstan.neon' \
+            --exclude='phpstan-bootstrap.php' \
             --exclude='README.md' \
             --exclude='CLAUDE.md' \
             --exclude='.gitignore' \
