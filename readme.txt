@@ -3,7 +3,7 @@ Contributors: orimora
 Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
-Requires PHP: 8.1
+Requires PHP: 8.2
 Stable tag: 0.2.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT

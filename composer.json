@@ -1,10 +1,10 @@
 {
 	"name": "orimora/wordpress-sync",
-	"description": "Sync published Orimora documents into WordPress as posts/pages via HMAC-verified webhook push.",
+	"description": "Browse a shared Orimora folder and import its published documents into WordPress as drafts (pull / browse-import).",
 	"type": "wordpress-plugin",
 	"license": "MIT",
 	"require": {
-		"php": ">=8.1",
+		"php": ">=8.2",
 		"league/commonmark": "^2.4"
 	},
 	"require-dev": {
@@ -24,7 +24,11 @@
 		"test": "phpunit"
 	},
 	"config": {
-		"optimize-autoloader": true
+		"optimize-autoloader": true,
+		"platform": {
+			"php": "8.2.0"
+		},
+		"platform-check": false
 	},
 	"minimum-stability": "stable"
 }

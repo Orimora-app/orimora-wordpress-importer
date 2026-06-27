@@ -15,7 +15,12 @@
 
 ## Stack & Konventionen
 
-- PHP ≥ 8.1, WP ≥ 6.4, Block-Editor. Namespace `Orimora\Sync\` (PSR-4 → `src/`).
+- PHP ≥ 8.2, WP ≥ 6.4, Block-Editor. Namespace `Orimora\Sync\` (PSR-4 → `src/`).
+- **PHP-Untergrenze sauber durchsetzen:** Header `Requires PHP`, `composer.json`
+  (`require.php` + `config.platform.php`) und der Versions-Guard in `orimora-sync.php`
+  müssen übereinstimmen. Composers `platform-check` ist **aus** (`config.platform-check:
+  false`), weil es bei zu altem PHP fatal abbricht (White Screen); stattdessen prüft der
+  Guard selbst und zeigt eine Admin-Notice. Min-PHP heben = alle drei Stellen anpassen.
 - `declare(strict_types=1)` in jeder Datei; `defined('ABSPATH') || exit;` als Guard.
 - Tabs zum Einrücken (wie das Hauptrepo). Sprechende Namen, kleine Klassen, eine
   Verantwortung pro Klasse.

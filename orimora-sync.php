@@ -5,7 +5,7 @@
  * Description:       Browse a shared Orimora folder and import its published documents as WordPress drafts (pull). Markdown → Gutenberg blocks, image sideload, configurable per-collection mapping.
  * Version:           0.2.0
  * Requires at least: 6.4
- * Requires PHP:      8.1
+ * Requires PHP:      8.2
  * Author:            Orimora
  * License:           MIT
  * Text Domain:       orimora-sync
@@ -43,21 +43,43 @@ const META_IMAGE_SRC = '_orimora_src';
 \define( 'ORIMORA_SYNC_FILE', __FILE__ );
 \define( 'ORIMORA_SYNC_URL', plugin_dir_url( __FILE__ ) );
 
-// Composer autoload (league/commonmark + the plugin's own PSR-4 namespace).
+// PHP version guard. WordPress already blocks activation below the "Requires PHP"
+// header, but this also covers an already-active install on a downgraded server and
+// — crucially — replaces Composer's platform_check, which aborts with a fatal
+// (white screen) that only confuses users. `platform-check` is disabled in
+// composer.json so the autoload never fatals; we surface a clean admin notice here
+// and stop loading before any 8.2-only dependency code runs.
+if (PHP_VERSION_ID < 80200) {
+	add_action('admin_notices', static function (): void {
+		echo '<div class="notice notice-error"><p>';
+		printf(
+			/* translators: %s: the current PHP version. */
+			esc_html__(
+				'Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask your host to upgrade PHP, then the plugin will activate.',
+				'orimora-sync'
+			),
+			esc_html(PHP_VERSION)
+		);
+		echo '</p></div>';
+	});
+	return;
+}
+
+// Composer autoload (league/commonmark + the plugin's own PSR-4 namespace). Bundled
+// in the release zip; absent only on a raw git checkout.
 $orimora_autoload = __DIR__ . '/vendor/autoload.php';
-if (is_readable($orimora_autoload)) {
-	require $orimora_autoload;
-} else {
+if (!is_readable($orimora_autoload)) {
 	add_action('admin_notices', static function (): void {
 		echo '<div class="notice notice-error"><p>';
 		echo esc_html__(
-			'Orimora Sync: dependencies are missing — run "composer install" in the plugin directory.',
+			'Orimora Sync could not load its dependencies. Please reinstall the plugin from the official release zip.',
 			'orimora-sync'
 		);
 		echo '</p></div>';
 	});
 	return;
 }
+require $orimora_autoload;
 
 add_action('plugins_loaded', static function (): void {
 	Plugin::instance()->boot();
