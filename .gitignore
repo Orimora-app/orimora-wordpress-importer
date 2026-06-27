@@ -1,6 +1,8 @@
-# Part of the Orimora monorepo only — do not run `git init` here (no nested repo).
-# Will be extracted to its own repo when the monorepo is split into the org.
+# Standalone repo: Orimora-app/orimora-wordpress-importer.
+# vendor/ is bundled into the release zip by .github/workflows/release.yml — never
+# committed and never installed by end users.
 /vendor/
 /composer.lock
+/build/
 .phpunit.result.cache
 .DS_Store

@@ -1,7 +1,9 @@
 # WordPress Adapter-Plugin (`orimora-sync`)
 
-> Eigenständiges **PHP/WordPress**-Plugin im Monorepo (wie `obsidian/`). **Kein**
-> `git init` hier — wird bei der Org-Aufteilung in ein eigenes Repo extrahiert.
+> Eigenständiges **PHP/WordPress**-Plugin in **eigenem Repo**
+> (`Orimora-app/orimora-wordpress-importer`, Branch-Flow `dev` → `main`). Orimora ist
+> **kein** Monorepo — jedes Teilprojekt (App+Docs, Homepage, WordPress-/Kirby-Importer,
+> n8n-Node, Obsidian-Plugin) ist ein separates Repo unter der Org `Orimora-app`.
 > **Quelle/Vertrag:** die öffentliche
 > Orimora-Lese-API `GET /api/v1/collections` und `GET /api/v1/documents?collectionId=…&format=markdown`.
 > Bei Vertrags-Fragen dort nachsehen, nicht raten.
@@ -18,6 +20,11 @@
 - Tabs zum Einrücken (wie das Hauptrepo). Sprechende Namen, kleine Klassen, eine
   Verantwortung pro Klasse.
 - Composer für Runtime-Deps (`league/commonmark`); `vendor/` ist gitignored.
+- **Distribution (wichtig):** Endnutzer dürfen **nie** `composer install` ausführen — so
+  installiert man WP-Plugins nicht. Das auslieferbare Zip (mit `vendor/`) baut der
+  Release-Workflow (`.github/workflows/release.yml`) bei einem `v*`-Tag und hängt es ans
+  GitHub-Release. `composer install` ist nur für Entwicklung/Tests. Der Haupt-File-Guard
+  zeigt nur eine Notice, wenn `vendor/` fehlt — das darf im Release nie passieren.
 - Alle nutzersichtbaren Strings über `__()/esc_html__()` (Text-Domain `orimora-sync`).
 
 ## Sicherheit (die Vertrauensgrenze)

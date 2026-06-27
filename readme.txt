@@ -36,11 +36,14 @@ Features:
 
 == Installation ==
 
-1. Install into wp-content/plugins/orimora-sync and run `composer install`.
-2. In Orimora, open a collection menu -> "Connect to a service" (target: CMS) to
+1. Download "orimora-sync.zip" from the latest GitHub release (it bundles all
+   dependencies — no Composer or build step required).
+2. In WordPress, go to Plugins -> Add New -> Upload Plugin, choose the zip, then
+   activate.
+3. In Orimora, open a collection menu -> "Connect to a service" (target: CMS) to
    mint a folder-share token.
-3. Under Settings -> Orimora Sync, paste the Orimora URL + token and configure the mapping.
-4. Go to Tools -> Orimora Import to browse the folder and import documents as drafts.
+4. Under Settings -> Orimora Sync, paste the Orimora URL + token and configure the mapping.
+5. Go to Tools -> Orimora Import to browse the folder and import documents as drafts.
 
 == Changelog ==
 

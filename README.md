@@ -26,13 +26,22 @@ Orimora (folder share) ──GET /api/v1/documents?format=markdown (Bearer kb_�
    available"): it replaces **title + body only** — your slug, status, SEO and image
    edits are kept (field-ownership contract).
 
+## Install (users)
+
+Download `orimora-sync.zip` from the latest [GitHub release](../../releases) and upload
+it via **Plugins → Add New → Upload Plugin**. The zip bundles all dependencies — there is
+**no** Composer or build step. (Do not install by cloning this repo: `vendor/` is not
+committed, so the plugin would not boot.)
+
 ## Install (development)
 
 ```bash
-cd wordpress
-composer install            # league/commonmark + dev tools
+composer install            # league/commonmark + dev tools (creates vendor/)
 # symlink or copy this directory into wp-content/plugins/orimora-sync
 ```
+
+`vendor/` is gitignored and is bundled into the release zip by the release workflow — see
+`.github/workflows/release.yml`. Never ask end users to run `composer install`.
 
 The connection is configured in **Settings → Orimora Sync**. The token is stored in
 an `autoload=no` option. Operators who prefer to keep secrets out of the database can

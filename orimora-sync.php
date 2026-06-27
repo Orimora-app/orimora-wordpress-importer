@@ -3,7 +3,7 @@
  * Plugin Name:       Orimora Sync
  * Plugin URI:        https://orimora.com
  * Description:       Browse a shared Orimora folder and import its published documents as WordPress drafts (pull). Markdown → Gutenberg blocks, image sideload, configurable per-collection mapping.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Orimora
