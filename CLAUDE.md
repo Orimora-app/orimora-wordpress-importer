@@ -30,7 +30,16 @@
   Release-Workflow (`.github/workflows/release.yml`) bei einem `v*`-Tag und hängt es ans
   GitHub-Release. `composer install` ist nur für Entwicklung/Tests. Der Haupt-File-Guard
   zeigt nur eine Notice, wenn `vendor/` fehlt — das darf im Release nie passieren.
-- Alle nutzersichtbaren Strings über `__()/esc_html__()` (Text-Domain `orimora-sync`).
+- **i18n ist Grundstandard** (EN Baseline + DE ausgeliefert). Alle nutzersichtbaren
+  Strings über `__()/esc_html__()/esc_attr__()` mit Text-Domain `orimora-sync`.
+  Header `Text Domain` + `Domain Path: /languages`; `load_plugin_textdomain` läuft auf
+  `init` (Plugin.php). Katalog in `languages/`: `orimora-sync.pot` (Vorlage) +
+  `orimora-sync-de_DE.po`/`.mo`. **Workflow bei neuen/geänderten Strings:** POT neu
+  erzeugen (`xgettext --language=PHP --keyword=__ --keyword=esc_html__
+  --keyword=esc_attr__ --keyword=esc_html_e --keyword=_e -o languages/orimora-sync.pot
+  orimora-sync.php $(find src -name '*.php')`), dann `msgmerge` in die de_DE.po,
+  fehlende übersetzen, `msgfmt -c` kompilieren, mit `msgcmp <po> <pot>` exakte Deckung
+  prüfen. `.po`/`.mo`/`.pot` liegen im Release-Zip (languages/ nicht excludiert).
 
 ## Sicherheit (die Vertrauensgrenze)
 

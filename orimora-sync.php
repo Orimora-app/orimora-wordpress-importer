@@ -3,12 +3,13 @@
  * Plugin Name:       Orimora Sync
  * Plugin URI:        https://orimora.com
  * Description:       Browse a shared Orimora folder and import its published documents as WordPress drafts (pull). Markdown → Gutenberg blocks, image sideload, configurable per-collection mapping.
- * Version:           0.3.3
+ * Version:           0.4.0
  * Requires at least: 6.4
  * Requires PHP:      8.2
  * Author:            Orimora
  * License:           MIT
  * Text Domain:       orimora-sync
+ * Domain Path:       /languages
  *
  * Implements the consolidated publishing model (browse-import via the Orimora Pull-API): a CMS pulls (browse-import) from a
  * folder share — Orimora owns title + body, the CMS owns SEO/slug/publish-status.
@@ -22,7 +23,7 @@ namespace Orimora\Sync;
 
 defined('ABSPATH') || exit;
 
-const VERSION = '0.3.3';
+const VERSION = '0.4.0';
 /** Options row holding the mapping table + fallback target. */
 const OPTION_KEY = 'orimora_sync_settings';
 /** The Orimora base URL (e.g. https://wiki.example.com). Constant ORIMORA_SYNC_BASE_URL wins. */

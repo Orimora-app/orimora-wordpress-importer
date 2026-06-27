@@ -1,0 +1,302 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Orimora Sync\n"
+"Report-Msgid-Bugs-To: https://orimora.com\n"
+"POT-Creation-Date: 2026-06-27 14:54+0200\n"
+"PO-Revision-Date: 2026-06-27 18:00+0200\n"
+"Last-Translator: Orimora\n"
+"Language-Team: Deutsch\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: orimora-sync.php:58
+#, php-format
+msgid ""
+"Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask "
+"your host to upgrade PHP, then the plugin will activate."
+msgstr ""
+"Orimora Sync benötigt PHP 8.2 oder neuer. Diese Site läuft mit PHP %s. Bitte "
+"deinen Hoster um ein PHP-Upgrade, dann aktiviert sich das Plugin."
+
+#: orimora-sync.php:75
+msgid ""
+"Orimora Sync could not load its dependencies. Please reinstall the plugin "
+"from the official release zip."
+msgstr ""
+"Orimora Sync konnte seine Abhängigkeiten nicht laden. Bitte installiere das "
+"Plugin aus dem offiziellen Release-Zip neu."
+
+#: src/Admin/AdminArea.php:48 src/Admin/AdminArea.php:49
+msgid "Orimora"
+msgstr "Orimora"
+
+#: src/Admin/AdminArea.php:61 src/Admin/AdminArea.php:62
+msgid "Import"
+msgstr "Import"
+
+#: src/Admin/AdminArea.php:70 src/Admin/AdminArea.php:71
+msgid "Mapping"
+msgstr "Mapping"
+
+#: src/Admin/AdminArea.php:79 src/Admin/AdminArea.php:80
+msgid "Connection"
+msgstr "Verbindung"
+
+#: src/Admin/AdminArea.php:109
+msgid ""
+"Re-import selected documents? This replaces their title and body in "
+"WordPress (your slug, status and SEO are kept)."
+msgstr ""
+"Ausgewählte Dokumente erneut importieren? Das ersetzt Titel und Rumpf in "
+"WordPress (dein Slug, Status und SEO bleiben erhalten)."
+
+#: src/Admin/ConnectionPage.php:30
+msgid "Orimora Connection"
+msgstr "Orimora-Verbindung"
+
+#: src/Admin/ConnectionPage.php:35
+msgid "Connection saved. Use Orimora → Import to browse and import documents."
+msgstr ""
+"Verbindung gespeichert. Über Orimora → Import kannst du Dokumente "
+"durchsuchen und importieren."
+
+#: src/Admin/ConnectionPage.php:43
+msgid ""
+"The Orimora URL is not HTTPS — the folder-share token would be sent in clear "
+"text. Use an https:// URL."
+msgstr ""
+"Die Orimora-URL ist nicht HTTPS — das Ordner-Freigabe-Token würde im Klartext "
+"gesendet. Bitte eine https://-URL verwenden."
+
+#: src/Admin/ConnectionPage.php:48
+msgid ""
+"Create a folder share in Orimora (collection menu → “Connect to a service”, "
+"target “CMS”), then paste its base URL and read token here."
+msgstr ""
+"Lege in Orimora eine Ordner-Freigabe an (Collection-Menü → „Mit einem Dienst "
+"verbinden“, Ziel „CMS“) und füge hier deren Basis-URL und Lese-Token ein."
+
+#: src/Admin/ConnectionPage.php:62
+msgid "Orimora URL"
+msgstr "Orimora-URL"
+
+#: src/Admin/ConnectionPage.php:66
+msgid "Folder-share token"
+msgstr "Ordner-Freigabe-Token"
+
+#: src/Admin/ConnectionPage.php:68
+msgid ""
+"The token is provided via the ORIMORA_SYNC_TOKEN constant in wp-config.php "
+"and managed there."
+msgstr ""
+"Das Token wird über die Konstante ORIMORA_SYNC_TOKEN in der wp-config.php "
+"bereitgestellt und dort verwaltet."
+
+#: src/Admin/ConnectionPage.php:73
+msgid "•••••• (stored — leave blank to keep)"
+msgstr "•••••• (gespeichert — leer lassen zum Behalten)"
+
+#: src/Admin/ConnectionPage.php:74
+msgid "kb_…"
+msgstr "kb_…"
+
+#: src/Admin/ConnectionPage.php:76
+msgid ""
+"Shown once in Orimora when you create the share. Leave blank to keep the "
+"stored token."
+msgstr ""
+"Wird in Orimora einmalig beim Anlegen der Freigabe angezeigt. Leer lassen, um "
+"das gespeicherte Token zu behalten."
+
+#: src/Admin/ConnectionPage.php:81
+msgid "Save connection"
+msgstr "Verbindung speichern"
+
+#: src/Admin/ConnectionPage.php:95 src/Admin/ImportPage.php:180
+msgid "Insufficient permissions."
+msgstr "Unzureichende Berechtigungen."
+
+#: src/Admin/ImportPage.php:36
+msgid "Orimora Import"
+msgstr "Orimora-Import"
+
+#: src/Admin/ImportPage.php:44
+msgid "No Orimora connection configured yet."
+msgstr "Noch keine Orimora-Verbindung konfiguriert."
+
+#: src/Admin/ImportPage.php:46
+msgid "Set it up under Orimora → Connection."
+msgstr "Unter Orimora → Verbindung einrichten."
+
+#: src/Admin/ImportPage.php:60
+msgid "The token does not expose any shared folder."
+msgstr "Das Token gibt keinen geteilten Ordner frei."
+
+#: src/Admin/ImportPage.php:64
+msgid ""
+"Select published documents to import as drafts. Re-importing an already-"
+"imported document replaces its title and body — your slug, status, SEO and "
+"image edits are kept."
+msgstr ""
+"Wähle die veröffentlichten Dokumente, die als Entwürfe importiert werden "
+"sollen. Ein erneuter Import eines bereits importierten Dokuments ersetzt "
+"Titel und Rumpf — dein Slug, Status, SEO und Bildanpassungen bleiben erhalten."
+
+#: src/Admin/ImportPage.php:80
+msgid "Connected to"
+msgstr "Verbunden mit"
+
+#: src/Admin/ImportPage.php:86
+msgid "Not connected."
+msgstr "Nicht verbunden."
+
+#: src/Admin/ImportPage.php:93
+msgid "Connection settings"
+msgstr "Verbindungseinstellungen"
+
+#: src/Admin/ImportPage.php:105
+msgid "(untitled folder)"
+msgstr "(unbenannter Ordner)"
+
+#: src/Admin/ImportPage.php:120
+msgid "No published documents in this folder."
+msgstr "Keine veröffentlichten Dokumente in diesem Ordner."
+
+#: src/Admin/ImportPage.php:133
+msgid "Title"
+msgstr "Titel"
+
+#: src/Admin/ImportPage.php:134 src/Admin/MappingPage.php:70
+#: src/Admin/MappingPage.php:90
+msgid "Status"
+msgstr "Status"
+
+#: src/Admin/ImportPage.php:155
+msgid "Import selected as drafts"
+msgstr "Auswahl als Entwürfe importieren"
+
+#: src/Admin/ImportPage.php:166
+msgid "new"
+msgstr "neu"
+
+#: src/Admin/ImportPage.php:171
+msgid "newer version available"
+msgstr "neuere Version verfügbar"
+
+#: src/Admin/ImportPage.php:174
+msgid "imported"
+msgstr "importiert"
+
+#: src/Admin/ImportPage.php:246
+#, php-format
+msgid "Import done: %1$d created, %2$d updated, %3$d failed."
+msgstr ""
+"Import abgeschlossen: %1$d erstellt, %2$d aktualisiert, %3$d fehlgeschlagen."
+
+#: src/Admin/MappingPage.php:50
+msgid "Orimora Mapping"
+msgstr "Orimora-Mapping"
+
+#: src/Admin/MappingPage.php:55
+msgid ""
+"No connection yet — collections cannot be listed, so enter IDs/slugs by hand "
+"below."
+msgstr ""
+"Noch keine Verbindung — Collections können nicht aufgelistet werden; unten "
+"daher IDs/Slugs von Hand eintragen."
+
+#: src/Admin/MappingPage.php:57
+msgid "Set up the connection."
+msgstr "Die Verbindung einrichten."
+
+#: src/Admin/MappingPage.php:66
+msgid "Fallback (unmapped collections)"
+msgstr "Fallback (nicht zugeordnete Collections)"
+
+#: src/Admin/MappingPage.php:69 src/Admin/MappingPage.php:89
+msgid "Post type"
+msgstr "Beitragstyp"
+
+#: src/Admin/MappingPage.php:71 src/Admin/MappingPage.php:91
+msgid "Taxonomy"
+msgstr "Taxonomie"
+
+#: src/Admin/MappingPage.php:75 src/Admin/MappingPage.php:92
+msgid "Term"
+msgstr "Term"
+
+#: src/Admin/MappingPage.php:84
+msgid "Per-collection mappings"
+msgstr "Zuordnungen pro Collection"
+
+#: src/Admin/MappingPage.php:85
+msgid ""
+"Map an Orimora collection to a WordPress target. Status applies only on "
+"first import."
+msgstr ""
+"Ordne eine Orimora-Collection einem WordPress-Ziel zu. Der Status gilt nur "
+"beim ersten Import."
+
+#: src/Admin/MappingPage.php:88
+msgid "Collection"
+msgstr "Collection"
+
+#: src/Admin/MappingPage.php:104
+msgid "+ Add mapping"
+msgstr "+ Zuordnung hinzufügen"
+
+#: src/Admin/MappingPage.php:164
+msgid "collection id or slug"
+msgstr "Collection-ID oder Slug"
+
+#: src/Admin/MappingPage.php:170
+msgid "(not in list)"
+msgstr "(nicht in der Liste)"
+
+#: src/Admin/MappingPage.php:172
+msgid "— select —"
+msgstr "— auswählen —"
+
+#: src/Admin/MappingPage.php:196
+msgid "Remove mapping"
+msgstr "Zuordnung entfernen"
+
+#: src/Admin/MappingPage.php:197
+msgid "Remove"
+msgstr "Entfernen"
+
+#: src/Admin/MappingPage.php:254
+msgid "Draft"
+msgstr "Entwurf"
+
+#: src/Admin/MappingPage.php:255
+msgid "Published"
+msgstr "Veröffentlicht"
+
+#: src/Admin/MappingPage.php:256
+msgid "Pending review"
+msgstr "Ausstehende Überprüfung"
+
+#: src/Admin/MappingPage.php:257
+msgid "Private"
+msgstr "Privat"
+
+#: src/Admin/MappingPage.php:264
+msgid "— none —"
+msgstr "— keine —"
+
+#: src/Api/OrimoraClient.php:110
+msgid "Orimora connection is not configured."
+msgstr "Orimora-Verbindung ist nicht konfiguriert."
+
+#: src/Api/OrimoraClient.php:144
+msgid "Orimora rejected the token (check the folder-share token)."
+msgstr "Orimora hat das Token abgelehnt (Ordner-Freigabe-Token prüfen)."
+
+#: src/Api/OrimoraClient.php:149
+#, php-format
+msgid "Orimora request failed (HTTP %d)."
+msgstr "Orimora-Anfrage fehlgeschlagen (HTTP %d)."
