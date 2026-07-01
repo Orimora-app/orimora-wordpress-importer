@@ -51,7 +51,7 @@ jobs:
         run: cd build && zip -rq orimora-sync.zip orimora-sync
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: orimora-sync
           path: build/orimora-sync.zip
