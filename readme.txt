@@ -4,7 +4,7 @@ Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 0.3.3
+Stable tag: 0.4.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -47,6 +47,11 @@ Features:
 5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
 == Changelog ==
+
+= 0.4.0 =
+* i18n: German translation shipped (English stays the baseline). Adds the
+  translation template (.pot) and the `Domain Path: /languages` header, so the
+  admin pages follow the site language.
 
 = 0.3.3 =
 * Hardening: PHPStan (level 5, WordPress stubs) added to CI — catches undefined

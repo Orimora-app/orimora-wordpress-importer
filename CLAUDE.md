@@ -70,7 +70,7 @@
 
 ## Eingebaut
 
-Browse-Import unter **Tools → Orimora Import**: Ordner browsen, Docs auswählen, als
+Browse-Import unter **Orimora → Import**: Ordner browsen, Docs auswählen, als
 Entwurf importieren; „bereits importiert"/„neuere Version verfügbar"-Status pro Doc.
 Bilder in die **Mediathek** (kein Hotlink; Dedup via `_orimora_src`-Meta). **Mermaid
 lokal gebündelt** (`assets/vendor/`, kein CDN; `securityLevel: 'strict'`). Verbindung
@@ -78,8 +78,7 @@ lokal gebündelt** (`assets/vendor/`, kein CDN; `securityLevel: 'strict'`). Verb
 
 ## v1-Grenzen (bewusst)
 
-Eine Freigabe pro Site (mehrere Token-Quellen später) · Mapping-UI = JSON-Textarea
-(v2: Tabelle) · Import ist synchron im Admin-Request (v2: Action-Scheduler für viele
+Eine Freigabe pro Site (mehrere Token-Quellen später) · Import ist synchron im Admin-Request (v2: Action-Scheduler für viele
 Docs/Bilder) · Bild-Re-Import erzeugt in WP eine **neue** Datei (alte verwaist —
 WP-Eigenheit, §5).
 

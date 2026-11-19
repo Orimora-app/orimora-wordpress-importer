@@ -4,10 +4,11 @@ Import **published Orimora documents** into WordPress as posts/pages by
 **browsing a folder share and pulling** them. Orimora is the source of truth for
 title + body; WordPress owns slug, publish-status, SEO and image tweaks. It pulls via the Orimora Pull-API (see the docs site).
 
-> **Status:** v0.2.0. Pull / browse-import model. Working core: read-only Pull-API
+> **Status:** v0.4.0. Pull / browse-import model. Working core: read-only Pull-API
 > client (folder-share token), **Browse & Import** admin page, Markdown → Gutenberg
 > blocks, **images sideloaded into the media library**, **Mermaid bundled locally
-> (no CDN)**, per-collection mapping, field-ownership-safe re-import.
+> (no CDN)**, row-based per-collection mapping editor, field-ownership-safe re-import,
+> English + German.
 
 ## How it works
 
@@ -17,9 +18,10 @@ Orimora (folder share) ──GET /api/v1/documents?format=markdown (Bearer kb_�
 
 1. In **Orimora**, open a collection's menu → **"Connect to a service"**, target
    **CMS** — this mints a read-only, published-only **folder-share token** (`kb_…`).
-2. In **WordPress → Settings → Orimora Sync**, paste the Orimora **URL** and the
-   **token**, and configure the per-collection mapping (post type / status / taxonomy).
-3. Go to **Tools → Orimora Import**: browse the shared folder's published documents,
+2. In **WordPress → Orimora → Connection**, paste the Orimora **URL** and the
+   **token**. Under **Orimora → Mapping**, set post type / status / taxonomy per
+   collection.
+3. Go to **Orimora → Import**: browse the shared folder's published documents,
    select the ones you want, and **import as drafts**. Markdown becomes native
    Gutenberg blocks and images are sideloaded into the media library.
 4. **Re-import** an already-imported document (when it shows "newer version
@@ -43,7 +45,7 @@ composer install            # league/commonmark + dev tools (creates vendor/)
 `vendor/` is gitignored and is bundled into the release zip by the release workflow — see
 `.github/workflows/release.yml`. Never ask end users to run `composer install`.
 
-The connection is configured in **Settings → Orimora Sync**. The token is stored in
+The connection is configured in **Orimora → Connection**. The token is stored in
 an `autoload=no` option. Operators who prefer to keep secrets out of the database can
 pin them in `wp-config.php` (these override the stored values):
 
@@ -79,7 +81,6 @@ vendor/bin/phpunit tests/   # WP-free unit tests (MarkdownToBlocks, OrimoraClien
 ## Roadmap (v2)
 
 - **Multiple folder shares** per site (token list + per-import source).
-- **Mapping UI:** richer table instead of the JSON textarea.
 - **Async import:** offload upsert + image sideload to Action Scheduler for large folders.
 - **Image SSRF guard / re-import dedup:** restrict sideload to the configured Orimora
   origin; help clean up orphaned image duplicates left by WP's no-in-place-replace rule.
