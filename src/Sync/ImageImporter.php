@@ -151,7 +151,7 @@ final class ImageImporter
 		}
 
 		$body = wp_remote_retrieve_body($response);
-		if ($body === '' || strlen($body) > self::MAX_IMAGE_BYTES) {
+		if (!self::isAcceptableSize(strlen($body))) {
 			return null;
 		}
 
@@ -184,6 +184,17 @@ final class ImageImporter
 		}
 
 		return (int) $attachmentId;
+	}
+
+	/**
+	 * True for a body that is non-empty and provably complete. The download is cut
+	 * off at MAX_IMAGE_BYTES (`limit_response_size`), so a body of exactly that
+	 * length may be a truncated larger file — it is rejected along with anything
+	 * longer.
+	 */
+	public static function isAcceptableSize(int $bytes): bool
+	{
+		return $bytes > 0 && $bytes < self::MAX_IMAGE_BYTES;
 	}
 
 	/**

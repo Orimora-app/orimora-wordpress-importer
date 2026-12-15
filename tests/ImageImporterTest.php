@@ -12,12 +12,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Outbound rules of the image sideloader: the folder-share token goes to the
- * Orimora origin only — never along a redirect, never to a look-alike address.
+ * Orimora origin only — never along a redirect, never to a look-alike address —
+ * and a download cut off at the size limit is not stored as if it were complete.
  */
 final class ImageImporterTest extends TestCase
 {
 	private const BASE = 'https://wiki.example.test';
 	private const TOKEN = 'kb_secret';
+	private const MAX_BYTES = 15728640;
 
 	protected function setUp(): void
 	{
@@ -138,5 +140,14 @@ final class ImageImporterTest extends TestCase
 		self::assertNull(ImageImporter::originOf('ftp://wiki.example.test/a.png'));
 		self::assertNull(ImageImporter::originOf('/relative/a.png'));
 		self::assertNull(ImageImporter::originOf(''));
+	}
+
+	public function testBodyAtTheSizeLimitCountsAsTruncated(): void
+	{
+		self::assertTrue(ImageImporter::isAcceptableSize(1));
+		self::assertTrue(ImageImporter::isAcceptableSize(self::MAX_BYTES - 1));
+		self::assertFalse(ImageImporter::isAcceptableSize(self::MAX_BYTES));
+		self::assertFalse(ImageImporter::isAcceptableSize(self::MAX_BYTES + 1));
+		self::assertFalse(ImageImporter::isAcceptableSize(0));
 	}
 }
