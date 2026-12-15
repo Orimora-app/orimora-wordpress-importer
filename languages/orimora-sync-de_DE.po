@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orimora Sync\n"
 "Report-Msgid-Bugs-To: https://orimora.com\n"
-"POT-Creation-Date: 2026-06-27 14:54+0200\n"
-"PO-Revision-Date: 2026-06-27 18:00+0200\n"
+"POT-Creation-Date: 2026-12-15 09:11+0100\n"
+"PO-Revision-Date: 2026-12-15 09:30+0100\n"
 "Last-Translator: Orimora\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: orimora-sync.php:58
+#: orimora-sync.php:59
 #, php-format
 msgid ""
 "Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask "
@@ -21,7 +21,7 @@ msgstr ""
 "Orimora Sync benötigt PHP 8.2 oder neuer. Diese Site läuft mit PHP %s. Bitte "
 "deinen Hoster um ein PHP-Upgrade, dann aktiviert sich das Plugin."
 
-#: orimora-sync.php:75
+#: orimora-sync.php:76
 msgid ""
 "Orimora Sync could not load its dependencies. Please reinstall the plugin "
 "from the official release zip."
@@ -68,8 +68,8 @@ msgid ""
 "The Orimora URL is not HTTPS — the folder-share token would be sent in clear "
 "text. Use an https:// URL."
 msgstr ""
-"Die Orimora-URL ist nicht HTTPS — das Ordner-Freigabe-Token würde im Klartext "
-"gesendet. Bitte eine https://-URL verwenden."
+"Die Orimora-URL ist nicht HTTPS — das Ordner-Freigabe-Token würde im "
+"Klartext gesendet. Bitte eine https://-URL verwenden."
 
 #: src/Admin/ConnectionPage.php:48
 msgid ""
@@ -108,34 +108,34 @@ msgid ""
 "Shown once in Orimora when you create the share. Leave blank to keep the "
 "stored token."
 msgstr ""
-"Wird in Orimora einmalig beim Anlegen der Freigabe angezeigt. Leer lassen, um "
-"das gespeicherte Token zu behalten."
+"Wird in Orimora einmalig beim Anlegen der Freigabe angezeigt. Leer lassen, "
+"um das gespeicherte Token zu behalten."
 
 #: src/Admin/ConnectionPage.php:81
 msgid "Save connection"
 msgstr "Verbindung speichern"
 
-#: src/Admin/ConnectionPage.php:95 src/Admin/ImportPage.php:180
+#: src/Admin/ConnectionPage.php:95 src/Admin/ImportPage.php:195
 msgid "Insufficient permissions."
 msgstr "Unzureichende Berechtigungen."
 
-#: src/Admin/ImportPage.php:36
+#: src/Admin/ImportPage.php:51
 msgid "Orimora Import"
 msgstr "Orimora-Import"
 
-#: src/Admin/ImportPage.php:44
+#: src/Admin/ImportPage.php:59
 msgid "No Orimora connection configured yet."
 msgstr "Noch keine Orimora-Verbindung konfiguriert."
 
-#: src/Admin/ImportPage.php:46
+#: src/Admin/ImportPage.php:61
 msgid "Set it up under Orimora → Connection."
 msgstr "Unter Orimora → Verbindung einrichten."
 
-#: src/Admin/ImportPage.php:60
+#: src/Admin/ImportPage.php:75
 msgid "The token does not expose any shared folder."
 msgstr "Das Token gibt keinen geteilten Ordner frei."
 
-#: src/Admin/ImportPage.php:64
+#: src/Admin/ImportPage.php:79
 msgid ""
 "Select published documents to import as drafts. Re-importing an already-"
 "imported document replaces its title and body — your slug, status, SEO and "
@@ -143,58 +143,97 @@ msgid ""
 msgstr ""
 "Wähle die veröffentlichten Dokumente, die als Entwürfe importiert werden "
 "sollen. Ein erneuter Import eines bereits importierten Dokuments ersetzt "
-"Titel und Rumpf — dein Slug, Status, SEO und Bildanpassungen bleiben erhalten."
+"Titel und Rumpf — dein Slug, Status, SEO und Bildanpassungen bleiben "
+"erhalten."
 
-#: src/Admin/ImportPage.php:80
+#: src/Admin/ImportPage.php:95
 msgid "Connected to"
 msgstr "Verbunden mit"
 
-#: src/Admin/ImportPage.php:86
+#: src/Admin/ImportPage.php:101
 msgid "Not connected."
 msgstr "Nicht verbunden."
 
-#: src/Admin/ImportPage.php:93
+#: src/Admin/ImportPage.php:108
 msgid "Connection settings"
 msgstr "Verbindungseinstellungen"
 
-#: src/Admin/ImportPage.php:105
+#: src/Admin/ImportPage.php:120
 msgid "(untitled folder)"
 msgstr "(unbenannter Ordner)"
 
-#: src/Admin/ImportPage.php:120
+#: src/Admin/ImportPage.php:135
 msgid "No published documents in this folder."
 msgstr "Keine veröffentlichten Dokumente in diesem Ordner."
 
-#: src/Admin/ImportPage.php:133
+#: src/Admin/ImportPage.php:148
 msgid "Title"
 msgstr "Titel"
 
-#: src/Admin/ImportPage.php:134 src/Admin/MappingPage.php:70
+#: src/Admin/ImportPage.php:149 src/Admin/MappingPage.php:70
 #: src/Admin/MappingPage.php:90
 msgid "Status"
 msgstr "Status"
 
-#: src/Admin/ImportPage.php:155
+#: src/Admin/ImportPage.php:170
 msgid "Import selected as drafts"
 msgstr "Auswahl als Entwürfe importieren"
 
-#: src/Admin/ImportPage.php:166
+#: src/Admin/ImportPage.php:181
 msgid "new"
 msgstr "neu"
 
-#: src/Admin/ImportPage.php:171
+#: src/Admin/ImportPage.php:186
 msgid "newer version available"
 msgstr "neuere Version verfügbar"
 
-#: src/Admin/ImportPage.php:174
+#: src/Admin/ImportPage.php:189
 msgid "imported"
 msgstr "importiert"
 
-#: src/Admin/ImportPage.php:246
+#: src/Admin/ImportPage.php:286
 #, php-format
 msgid "Import done: %1$d created, %2$d updated, %3$d failed."
 msgstr ""
 "Import abgeschlossen: %1$d erstellt, %2$d aktualisiert, %3$d fehlgeschlagen."
+
+#: src/Admin/ImportPage.php:295
+#, php-format
+msgid ""
+"Skipped for lack of permission: %d. Either you may not edit the existing "
+"post, or you may not create posts of the mapped post type."
+msgstr ""
+"Wegen fehlender Berechtigung übersprungen: %d. Entweder darfst du den "
+"vorhandenen Beitrag nicht bearbeiten, oder du darfst keine Beiträge des "
+"zugeordneten Beitragstyps anlegen."
+
+#: src/Admin/ImportPage.php:297
+#, php-format
+msgid ""
+"Saved as “Pending review” instead of the mapped status: %d. You may not "
+"publish posts of that post type."
+msgstr ""
+"Als „Ausstehende Überprüfung“ statt mit dem zugeordneten Status "
+"gespeichert: %d. Du darfst Beiträge dieses Beitragstyps nicht "
+"veröffentlichen."
+
+#: src/Admin/ImportPage.php:299
+#, php-format
+msgid ""
+"Created without the mapped term: %d. You may not assign terms of that "
+"taxonomy."
+msgstr ""
+"Ohne den zugeordneten Term angelegt: %d. Du darfst keine Terme dieser "
+"Taxonomie zuweisen."
+
+#: src/Admin/ImportPage.php:301
+#, php-format
+msgid ""
+"Imported with images left at their original address: %d. You may not upload "
+"files to the media library."
+msgstr ""
+"Importiert, die Bilder bleiben an ihrer ursprünglichen Adresse: %d. Du "
+"darfst keine Dateien in die Mediathek hochladen."
 
 #: src/Admin/MappingPage.php:50
 msgid "Orimora Mapping"
@@ -288,15 +327,25 @@ msgstr "Privat"
 msgid "— none —"
 msgstr "— keine —"
 
-#: src/Api/OrimoraClient.php:110
+#: src/Api/OrimoraClient.php:111
 msgid "Orimora connection is not configured."
 msgstr "Orimora-Verbindung ist nicht konfiguriert."
 
-#: src/Api/OrimoraClient.php:144
+#: src/Api/OrimoraClient.php:148
 msgid "Orimora rejected the token (check the folder-share token)."
 msgstr "Orimora hat das Token abgelehnt (Ordner-Freigabe-Token prüfen)."
 
-#: src/Api/OrimoraClient.php:149
+#: src/Api/OrimoraClient.php:153
+msgid ""
+"Orimora answered with a redirect. Under Orimora → Connection, enter the "
+"address the redirect leads to as the Orimora URL — the token is not sent "
+"along a redirect."
+msgstr ""
+"Orimora hat mit einer Weiterleitung geantwortet. Trage unter Orimora → "
+"Verbindung die Adresse, auf die weitergeleitet wird, als Orimora-URL ein — "
+"das Token wird bei einer Weiterleitung nicht mitgesendet."
+
+#: src/Api/OrimoraClient.php:158
 #, php-format
 msgid "Orimora request failed (HTTP %d)."
 msgstr "Orimora-Anfrage fehlgeschlagen (HTTP %d)."

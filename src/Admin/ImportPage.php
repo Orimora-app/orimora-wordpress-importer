@@ -292,7 +292,7 @@ final class ImportPage
 
 		$notes = [
 			/* translators: %d: number of documents */
-			'denied' => __('Skipped for lack of permission: %d. You may not edit the existing post, or not create posts of the mapped post type.', 'orimora-sync'),
+			'denied' => __('Skipped for lack of permission: %d. Either you may not edit the existing post, or you may not create posts of the mapped post type.', 'orimora-sync'),
 			/* translators: %d: number of documents */
 			'downgraded' => __('Saved as “Pending review” instead of the mapped status: %d. You may not publish posts of that post type.', 'orimora-sync'),
 			/* translators: %d: number of documents */

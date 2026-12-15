@@ -150,7 +150,7 @@ final class OrimoraClient
 		}
 		if ($status >= 300 && $status < 400) {
 			throw new \RuntimeException(
-				__('Orimora answered with a redirect. Enter the address Orimora is finally reached at (including https://) as the Orimora URL — the token is not sent along a redirect.', 'orimora-sync')
+				__('Orimora answered with a redirect. Under Orimora → Connection, enter the address the redirect leads to as the Orimora URL — the token is not sent along a redirect.', 'orimora-sync')
 			);
 		}
 		if ($status < 200 || $status >= 300) {
