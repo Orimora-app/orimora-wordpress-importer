@@ -2,7 +2,7 @@
 
 /**
  * Runs when the plugin is deleted via the WordPress admin. Removes the plugin's
- * options and post/attachment meta. Imported posts and media are intentionally
+ * options, cached API responses and post/attachment meta. Imported posts and media are intentionally
  * left in place (they are now first-class WordPress content the operator owns).
  *
  * @package Orimora\Sync
@@ -19,6 +19,20 @@ delete_option('orimora_sync_settings');
 delete_option('orimora_sync_url');
 delete_option('orimora_sync_token');
 delete_option('orimora_sync_secret'); // legacy (pre-0.2 webhook model)
+
+// Cached browse/list responses of the API client: transients named
+// orimora_sync_c_<hash>. The transient API has no delete-by-prefix, so their
+// option rows (value + timeout) are removed directly. With a persistent object
+// cache transients are not stored in the options table at all; there they
+// expire on their own within two minutes (the client's cache lifetime).
+global $wpdb;
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+		$wpdb->esc_like('_transient_orimora_sync_c_') . '%',
+		$wpdb->esc_like('_transient_timeout_orimora_sync_c_') . '%'
+	)
+);
 
 // Drop the sync bookkeeping meta from all posts/attachments site-wide
 // (delete_all=true). Content + media are intentionally kept. The keys are
