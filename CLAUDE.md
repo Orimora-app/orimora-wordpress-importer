@@ -50,8 +50,19 @@
 - **Token-Hygiene:** bevorzugt aus der `ORIMORA_SYNC_TOKEN`-Konstante; sonst Option
   `orimora_sync_token` (autoload=no). Nie loggen, nie im Response/Markup ausgeben.
 - **Admin-Aktionen sind nonce- + capability-geschützt:** Verbindung speichern →
-  `manage_options`; Browse/Import → `edit_posts` (Import erzeugt Posts). Jede
-  admin-post-Aktion mit `check_admin_referer` + `current_user_can`.
+  `manage_options`; Mapping (Settings API, `options.php`) → `manage_options`;
+  Browse/Import → `edit_posts` öffnet nur die Seite. Jede admin-post-Aktion mit
+  `check_admin_referer` + `current_user_can`.
+- **Import = nur was der importierende User in WordPress selbst dürfte.**
+  `wp_insert_post`/`wp_update_post` prüfen keine Capabilities; das Mapping (vom Admin
+  gesetzt) ist deshalb keine Erlaubnis. Jeder Schreibzugriff läuft über
+  `Sync\ImportPolicy` (an einen benannten User gebunden): Anlegen braucht
+  `edit_posts` + `create_posts` des Ziel-Post-Types, `publish`/`private` braucht
+  dessen `publish_posts` (sonst `pending`, wie der WP-Editor), Re-Import braucht
+  `edit_post` auf genau diesem Post, Term-Zuweisung `assign_terms`, Bild-Sideload
+  `upload_files`. Ohne User (Cron, WP-CLI) wird nichts importiert — ein künftiger
+  nicht-interaktiver Pfad muss mit `ImportPolicy::forUser()` sagen, für wen er läuft.
+  Neue Schreibpfade im Importer nie an der Policy vorbei.
 - Jede Ausgabe escapen (`esc_html/esc_url/esc_attr`), jede Eingabe sanitizen.
 
 ## Feld-Ownership (design §4) — beim Import nicht verletzen
@@ -84,7 +95,10 @@ WP-Eigenheit, §5).
 
 ## Tests
 
-WP-freie Unit-Tests (`tests/`, PHPUnit): `MarkdownToBlocks` (Block-Konvertierung) und
-`OrimoraClient` (Response-Parsing). Neue sicherheits-/parsing-kritische Logik bekommt
-ebenfalls Tests. Die Feld-Ownership-Logik im `DocumentUpserter` braucht eine WP-Laufzeit
-(Integrationstest in einer WP-Test-Suite, nicht hier).
+WP-freie Unit-Tests (`tests/`, PHPUnit): `MarkdownToBlocks` (Block-Konvertierung),
+`OrimoraClient` (Response-Parsing) und die Capability-Regeln des Imports
+(`ImportCapabilitiesTest`: `DocumentUpserter` + `ImportPolicy` gegen In-Memory-Stubs der
+WP-Funktionen in `tests/Support/WpStubs.php`). Neue sicherheits-/parsing-kritische Logik
+bekommt ebenfalls Tests. Die Stubs ersetzen keine WP-Laufzeit: wie WordPress selbst
+`edit_post` auflöst oder Inhalte filtert, prüft nur ein Integrationstest in einer
+WP-Test-Suite (nicht hier).
