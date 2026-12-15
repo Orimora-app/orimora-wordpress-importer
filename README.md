@@ -4,7 +4,7 @@ Import **published Orimora documents** into WordPress as posts/pages by
 **browsing a folder share and pulling** them. Orimora is the source of truth for
 title + body; WordPress owns slug, publish-status, SEO and image tweaks. It pulls via the Orimora Pull-API (see the docs site).
 
-> **Status:** v0.4.0. Pull / browse-import model. Working core: read-only Pull-API
+> **Status:** v0.5.0. Pull / browse-import model. Working core: read-only Pull-API
 > client (folder-share token), **Browse & Import** admin page, Markdown → Gutenberg
 > blocks, **images sideloaded into the media library**, **Mermaid bundled locally
 > (no CDN)**, row-based per-collection mapping editor, field-ownership-safe re-import,
