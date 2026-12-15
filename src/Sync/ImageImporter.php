@@ -17,14 +17,20 @@ defined('ABSPATH') || exit;
  * Idempotent: an image already imported (matched by its Orimora source URL in
  * attachment meta) is reused, so re-syncing a document does not re-download.
  *
- * Security: only http(s) sources are fetched. The document is from a
- * signature-verified Orimora channel, but the fetch is still an outbound
- * request from the WP host — operators can disable importing entirely via the
- * `orimora_sync_import_images` filter (falls back to hotlinking).
+ * Security: only http(s) sources are fetched. The document comes from the
+ * operator-configured Orimora instance, pulled with the folder-share token, but
+ * its image URLs are whatever its authors wrote and the fetch is an outbound
+ * request from the WP host. So the token goes to the Orimora origin only and is
+ * never carried along a redirect, and every other address passes the SSRF guard.
+ * Operators can disable importing entirely via the `orimora_sync_import_images`
+ * filter (falls back to hotlinking).
  */
 final class ImageImporter
 {
 	private const MAX_IMAGE_BYTES = 15728640; // 15 MB
+	private const MAX_REDIRECTS = 3;
+	private const TIMEOUT = 20;
+	private const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 	/** Raster image types we accept → forced file extension. SVG is excluded on purpose (stored-XSS vector). */
 	private const ALLOWED_MIME = [
@@ -36,11 +42,12 @@ final class ImageImporter
 	];
 
 	/**
-	 * @param string $baseUrl Orimora base URL. Images on this host are fetched with
+	 * @param string $baseUrl Orimora base URL. Images on this origin are fetched with
 	 *                        the folder-share token (attachments require auth) and
 	 *                        without the SSRF guard (operator-trusted, like the API
 	 *                        client) so a self-hosted/private Orimora works too.
-	 * @param string $token   Folder-share token, sent ONLY to the Orimora host.
+	 * @param string $token   Folder-share token, sent ONLY to the Orimora origin
+	 *                        (same scheme, host and port as the base URL).
 	 */
 	public function __construct(
 		private readonly string $baseUrl = '',
@@ -180,34 +187,80 @@ final class ImageImporter
 	}
 
 	/**
-	 * Fetches the image. For the operator-configured Orimora host the attachment
-	 * requires auth, so the folder-share token is sent and the host is trusted for
-	 * outbound (no SSRF guard — same as the API client, and so a private/self-hosted
-	 * Orimora works). Every other host keeps the SSRF guard and never sees the token.
+	 * Fetches the image. On the operator-configured Orimora origin the attachment
+	 * requires auth, so the folder-share token is sent and the origin is trusted
+	 * for outbound (no SSRF guard — same as the API client, and so a
+	 * private/self-hosted Orimora works). Every other address keeps the SSRF guard
+	 * and never sees the token.
+	 *
+	 * Redirects are followed by hand so that rule holds for every hop: a request
+	 * carrying the token never follows a redirect itself (WordPress would resend
+	 * the Authorization header to the new host), and each target is classified
+	 * again — the token only ever travels to the Orimora origin.
 	 *
 	 * @return array<string,mixed>|null the WP HTTP response, or null on any failure
 	 */
 	private function fetch(string $url): ?array
 	{
-		$args = [
-			'timeout'             => 20,
-			'redirection'         => 3,
-			'limit_response_size' => self::MAX_IMAGE_BYTES,
-		];
+		for ($redirectsLeft = self::MAX_REDIRECTS; $redirectsLeft >= 0; $redirectsLeft--) {
+			if (!$this->isOrimoraOrigin($url)) {
+				return $this->fetchForeign($url, $redirectsLeft);
+			}
 
-		if ($this->baseUrl !== '' && $this->sameHost($url, $this->baseUrl)) {
+			$args = [
+				'timeout'             => self::TIMEOUT,
+				'redirection'         => 0,
+				'limit_response_size' => self::MAX_IMAGE_BYTES,
+			];
 			if ($this->token !== '') {
 				$args['headers'] = ['Authorization' => 'Bearer ' . $this->token];
 			}
 			$response = wp_remote_get($url, $args);
-		} else {
-			// SSRF guard (H-1): reject private/loopback/link-local hosts + odd ports;
-			// wp_safe_remote_get re-validates redirect targets too.
-			if (!wp_http_validate_url($url)) {
+			if (is_wp_error($response)) {
 				return null;
 			}
-			$response = wp_safe_remote_get($url, $args);
+
+			$status = (int) wp_remote_retrieve_response_code($response);
+			if ($status === 200) {
+				return $response;
+			}
+			if (!in_array($status, self::REDIRECT_STATUSES, true)) {
+				return null;
+			}
+
+			$location = wp_remote_retrieve_header($response, 'location');
+			$location = is_array($location) ? (string) reset($location) : (string) $location;
+			if ($location === '') {
+				return null;
+			}
+			$url = \WP_Http::make_absolute_url($location, $url);
+			if (!preg_match('#^https?://#i', $url)) {
+				return null;
+			}
 		}
+
+		return null; // too many redirects
+	}
+
+	/**
+	 * Fetches from an address that is not the Orimora origin: no token, and the
+	 * SSRF guard (H-1) on the URL and on every redirect target — it rejects
+	 * private/loopback/link-local hosts and odd ports; `wp_safe_remote_get`
+	 * re-validates redirect targets too.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function fetchForeign(string $url, int $redirects): ?array
+	{
+		if (!wp_http_validate_url($url)) {
+			return null;
+		}
+
+		$response = wp_safe_remote_get($url, [
+			'timeout'             => self::TIMEOUT,
+			'redirection'         => $redirects,
+			'limit_response_size' => self::MAX_IMAGE_BYTES,
+		]);
 
 		if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
 			return null;
@@ -216,13 +269,35 @@ final class ImageImporter
 		return $response;
 	}
 
-	/** True when both URLs resolve to the same (case-insensitive) host. */
-	private function sameHost(string $a, string $b): bool
+	/** True when the URL is on the configured Orimora origin (scheme + host + port). */
+	private function isOrimoraOrigin(string $url): bool
 	{
-		$ha = strtolower((string) wp_parse_url($a, PHP_URL_HOST));
-		$hb = strtolower((string) wp_parse_url($b, PHP_URL_HOST));
+		$origin = self::originOf($this->baseUrl);
 
-		return $ha !== '' && $ha === $hb;
+		return $origin !== null && $origin === self::originOf($url);
+	}
+
+	/**
+	 * `scheme://host:port` of an http(s) URL, lower-cased and with the scheme's
+	 * default port filled in; null for anything else. Comparing origins rather
+	 * than host names keeps the token off a plain-http variant of an https
+	 * Orimora and off another service on a different port of the same host.
+	 */
+	public static function originOf(string $url): ?string
+	{
+		$parts = wp_parse_url($url);
+		if (!is_array($parts)) {
+			return null;
+		}
+
+		$scheme = strtolower((string) ($parts['scheme'] ?? ''));
+		$host   = strtolower((string) ($parts['host'] ?? ''));
+		if ($host === '' || !in_array($scheme, ['http', 'https'], true)) {
+			return null;
+		}
+		$port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+
+		return $scheme . '://' . $host . ':' . $port;
 	}
 
 	private function findBySource(string $url): ?int
