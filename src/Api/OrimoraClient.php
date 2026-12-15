@@ -94,7 +94,8 @@ final class OrimoraClient
 	}
 
 	/**
-	 * GET a JSON endpoint. Throws on transport error, non-2xx, or invalid JSON.
+	 * GET a JSON endpoint. Throws on transport error, non-2xx (a redirect
+	 * included — it is never followed), or invalid JSON.
 	 *
 	 * `$cacheTtl > 0` serves/stores the decoded body in a transient (read-only
 	 * browse calls). The cache key folds in the base URL + token, so a connection
@@ -124,9 +125,12 @@ final class OrimoraClient
 			}
 		}
 
+		// The request carries the token, so it must not follow redirects: WordPress
+		// would resend the Authorization header to wherever the redirect points.
 		$res = wp_remote_get($url, [
-			'timeout' => $timeout,
-			'headers' => [
+			'timeout'     => $timeout,
+			'redirection' => 0,
+			'headers'     => [
 				'Authorization' => 'Bearer ' . $this->token,
 				'Accept'        => 'application/json',
 			],
@@ -142,6 +146,11 @@ final class OrimoraClient
 		if ($status === 401 || $status === 403) {
 			throw new \RuntimeException(
 				__('Orimora rejected the token (check the folder-share token).', 'orimora-sync')
+			);
+		}
+		if ($status >= 300 && $status < 400) {
+			throw new \RuntimeException(
+				__('Orimora answered with a redirect. Enter the address Orimora is finally reached at (including https://) as the Orimora URL — the token is not sent along a redirect.', 'orimora-sync')
 			);
 		}
 		if ($status < 200 || $status >= 300) {
