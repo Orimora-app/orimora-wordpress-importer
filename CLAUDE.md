@@ -101,7 +101,7 @@ WP-Eigenheit, §5).
 WP-freie Unit-Tests (`tests/`, PHPUnit): `MarkdownToBlocks` (Block-Konvertierung),
 `OrimoraClient` (Response-Parsing) und die Capability-Regeln des Imports
 (`ImportCapabilitiesTest`: `DocumentUpserter` + `ImportPolicy` gegen In-Memory-Stubs der
-WP-Funktionen in `tests/Support/WpStubs.php`). Neue sicherheits-/parsing-kritische Logik
+WP-Funktionen in `tests/Support/wp-stubs.php`). Neue sicherheits-/parsing-kritische Logik
 bekommt ebenfalls Tests. Die Stubs ersetzen keine WP-Laufzeit: wie WordPress selbst
 `edit_post` auflöst oder Inhalte filtert, prüft nur ein Integrationstest in einer
 WP-Test-Suite (nicht hier).

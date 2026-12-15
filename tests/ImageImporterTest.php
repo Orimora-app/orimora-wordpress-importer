@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orimora\Sync\Tests;
 
-require_once __DIR__ . '/Support/WpStubs.php';
+require_once __DIR__ . '/Support/wp-stubs.php';
 
 use Orimora\Sync\Sync\ImageImporter;
 use Orimora\Sync\Tests\Support\FakeWp;
