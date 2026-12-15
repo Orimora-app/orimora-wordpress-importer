@@ -4,7 +4,7 @@ Tags: orimora, sync, publishing, import, headless
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.2
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -99,6 +99,26 @@ The plugin is MIT-licensed and bundles the following third-party code.
   `vendor/composer/installed.json` lists the exact versions of a given zip.
 
 == Changelog ==
+
+= 0.5.0 =
+* Security: privilege escalation through the import fixed. The import only
+  required `edit_posts` and then wrote posts with the post type and status from
+  the mapping. A Contributor could publish content, create posts of any mapped
+  post type and overwrite previously imported posts they may not edit. The import
+  is now bound to the importing user's capabilities: creating needs the post
+  type's `edit_posts` + `create_posts`; a mapped publish/private status needs its
+  `publish_posts` (otherwise the post is saved as pending); a re-import needs
+  `edit_post` on that post; the mapped term needs `assign_terms`; sideloading
+  images needs `upload_files`. The result notice lists what was skipped or
+  reduced. If Contributors or Authors had access to the import, review the posts
+  imported before this version.
+* Security: the folder-share token is no longer sent along a redirect. An Orimora
+  URL that answers with a redirect now has to be replaced by the final address
+  under Orimora -> Connection.
+* Fix: an image larger than 15 MB was stored truncated; it is now rejected.
+* Fix: uninstalling also removes the cached API responses.
+* Docs: "External services" and "Third-party code" sections; SECURITY.md and
+  CHANGELOG.md in the repository.
 
 = 0.4.0 =
 * i18n: German translation shipped (English stays the baseline). Adds the
