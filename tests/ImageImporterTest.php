@@ -142,6 +142,24 @@ final class ImageImporterTest extends TestCase
 		self::assertNull(ImageImporter::originOf(''));
 	}
 
+	public function testAmbiguousUrlsAreNeverTheOrimoraOrigin(): void
+	{
+		$ambiguous = [
+			'https://wiki.example.test@evil.example.net/a.png',
+			'https://evil.example.net\\@wiki.example.test/a.png',
+			'https://user:pass@wiki.example.test/a.png',
+			"https://wiki.example.test/a.png\r\nHost: evil.example.net",
+			'https://wiki.example.test /a.png',
+		];
+		foreach ($ambiguous as $src) {
+			self::assertNull(ImageImporter::originOf($src), $src);
+		}
+		self::assertNotSame(
+			ImageImporter::originOf(self::BASE),
+			ImageImporter::originOf('https://wiki.example.test.evil.example.net/a.png')
+		);
+	}
+
 	public function testBodyAtTheSizeLimitCountsAsTruncated(): void
 	{
 		self::assertTrue(ImageImporter::isAcceptableSize(1));

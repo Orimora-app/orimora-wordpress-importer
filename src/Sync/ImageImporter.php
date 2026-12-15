@@ -293,11 +293,19 @@ final class ImageImporter
 	 * default port filled in; null for anything else. Comparing origins rather
 	 * than host names keeps the token off a plain-http variant of an https
 	 * Orimora and off another service on a different port of the same host.
+	 *
+	 * A URL with credentials (`user@host`), a backslash, whitespace or a control
+	 * character has no origin here: those are the shapes URL parsers disagree on,
+	 * and the token must not depend on this parser and the HTTP transport reading
+	 * the host the same way.
 	 */
 	public static function originOf(string $url): ?string
 	{
+		if (preg_match('/[\\\\\s\x00-\x1f\x7f]/', $url)) {
+			return null;
+		}
 		$parts = wp_parse_url($url);
-		if (!is_array($parts)) {
+		if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
 			return null;
 		}
 
