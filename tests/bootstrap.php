@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // The plugin's source files guard with `defined('ABSPATH') || exit;` so they
-// cannot run outside WordPress. For WP-free unit tests (e.g. SignatureVerifier)
+// cannot run outside WordPress. For WP-free unit tests (e.g. MarkdownToBlocks)
 // we define it here before the autoloader pulls those files in.
 defined('ABSPATH') || define('ABSPATH', true);
 
