@@ -45,8 +45,9 @@ final class MarkdownToBlocks
 
 		// Security: escape raw HTML embedded in the Markdown instead of passing it
 		// through. Without this, a document could carry `<script>`/`onerror=` that
-		// the core/html fallback would render as live markup (stored XSS) — even
-		// though the source channel is signature-verified, this is defense in depth.
+		// the core/html fallback would render as live markup (stored XSS). The
+		// body is whatever the authors on the Orimora instance wrote; pulling it
+		// with the folder-share token says nothing about its content.
 		$converter = new GithubFlavoredMarkdownConverter([
 			'html_input'         => 'escape',
 			'allow_unsafe_links' => false,
