@@ -35,9 +35,12 @@
   Header `Text Domain` + `Domain Path: /languages`; `load_plugin_textdomain` läuft auf
   `init` (Plugin.php). Katalog in `languages/`: `orimora-sync.pot` (Vorlage) +
   `orimora-sync-de_DE.po`/`.mo`. **Workflow bei neuen/geänderten Strings:** POT neu
-  erzeugen (`xgettext --language=PHP --keyword=__ --keyword=esc_html__
-  --keyword=esc_attr__ --keyword=esc_html_e --keyword=_e -o languages/orimora-sync.pot
-  orimora-sync.php $(find src -name '*.php')`), dann `msgmerge` in die de_DE.po,
+  erzeugen (`xgettext --from-code=UTF-8 --language=PHP --keyword=__ --keyword=esc_html__
+  --keyword=esc_attr__ --keyword=esc_html_e --keyword=_e --package-name="Orimora Sync"
+  --msgid-bugs-address="https://orimora.com" --copyright-holder="Orimora"
+  -o languages/orimora-sync.pot orimora-sync.php $(find src -name '*.php' | sort)`,
+  danach im POT-Header `charset=CHARSET` → `charset=UTF-8`; ohne `--from-code` bricht
+  xgettext an den Nicht-ASCII-Strings ab), dann `msgmerge` in die de_DE.po,
   fehlende übersetzen, `msgfmt -c` kompilieren, mit `msgcmp <po> <pot>` exakte Deckung
   prüfen. `.po`/`.mo`/`.pot` liegen im Release-Zip (languages/ nicht excludiert).
 

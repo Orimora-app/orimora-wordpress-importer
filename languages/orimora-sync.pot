@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orimora Sync\n"
 "Report-Msgid-Bugs-To: https://orimora.com\n"
-"POT-Creation-Date: 2026-06-27 14:54+0200\n"
+"POT-Creation-Date: 2026-12-15 09:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,14 +17,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: orimora-sync.php:58
+#: orimora-sync.php:59
 #, php-format
 msgid ""
 "Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask "
 "your host to upgrade PHP, then the plugin will activate."
 msgstr ""
 
-#: orimora-sync.php:75
+#: orimora-sync.php:76
 msgid ""
 "Orimora Sync could not load its dependencies. Please reinstall the plugin "
 "from the official release zip."
@@ -104,81 +104,109 @@ msgstr ""
 msgid "Save connection"
 msgstr ""
 
-#: src/Admin/ConnectionPage.php:95 src/Admin/ImportPage.php:180
+#: src/Admin/ConnectionPage.php:95 src/Admin/ImportPage.php:195
 msgid "Insufficient permissions."
 msgstr ""
 
-#: src/Admin/ImportPage.php:36
+#: src/Admin/ImportPage.php:51
 msgid "Orimora Import"
 msgstr ""
 
-#: src/Admin/ImportPage.php:44
+#: src/Admin/ImportPage.php:59
 msgid "No Orimora connection configured yet."
 msgstr ""
 
-#: src/Admin/ImportPage.php:46
+#: src/Admin/ImportPage.php:61
 msgid "Set it up under Orimora → Connection."
 msgstr ""
 
-#: src/Admin/ImportPage.php:60
+#: src/Admin/ImportPage.php:75
 msgid "The token does not expose any shared folder."
 msgstr ""
 
-#: src/Admin/ImportPage.php:64
+#: src/Admin/ImportPage.php:79
 msgid ""
 "Select published documents to import as drafts. Re-importing an already-"
 "imported document replaces its title and body — your slug, status, SEO and "
 "image edits are kept."
 msgstr ""
 
-#: src/Admin/ImportPage.php:80
+#: src/Admin/ImportPage.php:95
 msgid "Connected to"
 msgstr ""
 
-#: src/Admin/ImportPage.php:86
+#: src/Admin/ImportPage.php:101
 msgid "Not connected."
 msgstr ""
 
-#: src/Admin/ImportPage.php:93
+#: src/Admin/ImportPage.php:108
 msgid "Connection settings"
 msgstr ""
 
-#: src/Admin/ImportPage.php:105
+#: src/Admin/ImportPage.php:120
 msgid "(untitled folder)"
 msgstr ""
 
-#: src/Admin/ImportPage.php:120
+#: src/Admin/ImportPage.php:135
 msgid "No published documents in this folder."
 msgstr ""
 
-#: src/Admin/ImportPage.php:133
+#: src/Admin/ImportPage.php:148
 msgid "Title"
 msgstr ""
 
-#: src/Admin/ImportPage.php:134 src/Admin/MappingPage.php:70
+#: src/Admin/ImportPage.php:149 src/Admin/MappingPage.php:70
 #: src/Admin/MappingPage.php:90
 msgid "Status"
 msgstr ""
 
-#: src/Admin/ImportPage.php:155
+#: src/Admin/ImportPage.php:170
 msgid "Import selected as drafts"
 msgstr ""
 
-#: src/Admin/ImportPage.php:166
+#: src/Admin/ImportPage.php:181
 msgid "new"
 msgstr ""
 
-#: src/Admin/ImportPage.php:171
+#: src/Admin/ImportPage.php:186
 msgid "newer version available"
 msgstr ""
 
-#: src/Admin/ImportPage.php:174
+#: src/Admin/ImportPage.php:189
 msgid "imported"
 msgstr ""
 
-#: src/Admin/ImportPage.php:246
+#: src/Admin/ImportPage.php:286
 #, php-format
 msgid "Import done: %1$d created, %2$d updated, %3$d failed."
+msgstr ""
+
+#: src/Admin/ImportPage.php:295
+#, php-format
+msgid ""
+"Skipped for lack of permission: %d. Either you may not edit the existing "
+"post, or you may not create posts of the mapped post type."
+msgstr ""
+
+#: src/Admin/ImportPage.php:297
+#, php-format
+msgid ""
+"Saved as “Pending review” instead of the mapped status: %d. You may not "
+"publish posts of that post type."
+msgstr ""
+
+#: src/Admin/ImportPage.php:299
+#, php-format
+msgid ""
+"Created without the mapped term: %d. You may not assign terms of that "
+"taxonomy."
+msgstr ""
+
+#: src/Admin/ImportPage.php:301
+#, php-format
+msgid ""
+"Imported with images left at their original address: %d. You may not upload "
+"files to the media library."
 msgstr ""
 
 #: src/Admin/MappingPage.php:50
@@ -269,15 +297,22 @@ msgstr ""
 msgid "— none —"
 msgstr ""
 
-#: src/Api/OrimoraClient.php:110
+#: src/Api/OrimoraClient.php:111
 msgid "Orimora connection is not configured."
 msgstr ""
 
-#: src/Api/OrimoraClient.php:144
+#: src/Api/OrimoraClient.php:148
 msgid "Orimora rejected the token (check the folder-share token)."
 msgstr ""
 
-#: src/Api/OrimoraClient.php:149
+#: src/Api/OrimoraClient.php:153
+msgid ""
+"Orimora answered with a redirect. Under Orimora → Connection, enter the "
+"address the redirect leads to as the Orimora URL — the token is not sent "
+"along a redirect."
+msgstr ""
+
+#: src/Api/OrimoraClient.php:158
 #, php-format
 msgid "Orimora request failed (HTTP %d)."
 msgstr ""
