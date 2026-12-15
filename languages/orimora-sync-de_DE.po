@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orimora Sync\n"
 "Report-Msgid-Bugs-To: https://orimora.com\n"
-"POT-Creation-Date: 2026-12-15 09:11+0100\n"
+"POT-Creation-Date: 2026-12-15 09:14+0100\n"
 "PO-Revision-Date: 2026-12-15 09:30+0100\n"
 "Last-Translator: Orimora\n"
 "Language-Team: Deutsch\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: orimora-sync.php:59
+#: orimora-sync.php:60
 #, php-format
 msgid ""
 "Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask "
@@ -21,7 +21,7 @@ msgstr ""
 "Orimora Sync benötigt PHP 8.2 oder neuer. Diese Site läuft mit PHP %s. Bitte "
 "deinen Hoster um ein PHP-Upgrade, dann aktiviert sich das Plugin."
 
-#: orimora-sync.php:76
+#: orimora-sync.php:77
 msgid ""
 "Orimora Sync could not load its dependencies. Please reinstall the plugin "
 "from the official release zip."
@@ -213,9 +213,8 @@ msgid ""
 "Saved as “Pending review” instead of the mapped status: %d. You may not "
 "publish posts of that post type."
 msgstr ""
-"Als „Ausstehende Überprüfung“ statt mit dem zugeordneten Status "
-"gespeichert: %d. Du darfst Beiträge dieses Beitragstyps nicht "
-"veröffentlichen."
+"Als „Ausstehende Überprüfung“ statt mit dem zugeordneten Status gespeichert: "
+"%d. Du darfst Beiträge dieses Beitragstyps nicht veröffentlichen."
 
 #: src/Admin/ImportPage.php:299
 #, php-format

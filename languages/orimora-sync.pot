@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orimora Sync\n"
 "Report-Msgid-Bugs-To: https://orimora.com\n"
-"POT-Creation-Date: 2026-12-15 09:11+0100\n"
+"POT-Creation-Date: 2026-12-15 09:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,14 +17,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: orimora-sync.php:59
+#: orimora-sync.php:60
 #, php-format
 msgid ""
 "Orimora Sync requires PHP 8.2 or newer. This site runs PHP %s. Please ask "
 "your host to upgrade PHP, then the plugin will activate."
 msgstr ""
 
-#: orimora-sync.php:76
+#: orimora-sync.php:77
 msgid ""
 "Orimora Sync could not load its dependencies. Please reinstall the plugin "
 "from the official release zip."
