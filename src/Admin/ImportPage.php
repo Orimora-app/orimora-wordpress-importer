@@ -7,6 +7,7 @@ namespace Orimora\Sync\Admin;
 use Orimora\Sync\Api\OrimoraClient;
 use Orimora\Sync\Settings\Settings;
 use Orimora\Sync\Sync\DocumentUpserter;
+use Orimora\Sync\Sync\ImportPolicy;
 
 use const Orimora\Sync\META_UPDATED;
 
@@ -17,14 +18,28 @@ defined('ABSPATH') || exit;
  * selected ones as drafts (pull). Re-import is explicit and always warned (it
  * replaces title + body — the editor owns everything else, §4/§5).
  *
- * Capability: `edit_posts` (importing creates posts). The connection/token lives
- * on the admin-only Connection page.
+ * Capability: `edit_posts` opens the page. That alone decides nothing about a
+ * single document: each one is cleared against the importing user's capabilities
+ * for the mapped post type / the existing post ({@see ImportPolicy}), and what
+ * was skipped or reduced for that reason is reported in the result notice. The
+ * connection/token lives on the admin-only Connection page.
  */
 final class ImportPage
 {
 	/** Top-level menu slug; also the Import sub-page slug. */
 	public const SLUG = 'orimora';
 	public const ACTION = 'orimora_sync_import';
+
+	/** Result counters carried through the redirect: query arg => counter. */
+	private const RESULT_ARGS = [
+		'orimora_created'    => 'created',
+		'orimora_updated'    => 'updated',
+		'orimora_failed'     => 'failed',
+		'orimora_denied'     => 'denied',
+		'orimora_downgraded' => 'downgraded',
+		'orimora_noterms'    => 'noterms',
+		'orimora_nomedia'    => 'nomedia',
+	];
 
 	public function render(): void
 	{
@@ -121,7 +136,7 @@ final class ImportPage
 			return;
 		}
 
-		$upserter = new DocumentUpserter();
+		$upserter = new DocumentUpserter(ImportPolicy::forCurrentUser());
 
 		echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="orimora-import-form">';
 		echo '<input type="hidden" name="action" value="' . esc_attr(self::ACTION) . '" />';
@@ -186,9 +201,7 @@ final class ImportPage
 			? array_map(static fn ($v): string => sanitize_text_field((string) $v), wp_unslash($_POST['orimora_docs']))
 			: [];
 
-		$created = 0;
-		$updated = 0;
-		$failed = 0;
+		$counts = array_fill_keys(array_values(self::RESULT_ARGS), 0);
 
 		if ($collectionId !== '' && $selected !== []) {
 			try {
@@ -198,34 +211,102 @@ final class ImportPage
 				foreach ($docs as $doc) {
 					$byId[(string) ($doc['id'] ?? '')] = $doc;
 				}
-				$upserter = new DocumentUpserter();
+				// This handler only ever runs for a logged-in user (admin-post.php),
+				// so the import is bound to that user's capabilities.
+				$upserter = new DocumentUpserter(ImportPolicy::forCurrentUser());
 				foreach ($selected as $id) {
 					if (!isset($byId[$id])) {
-						$failed++;
+						$counts['failed']++;
 						continue;
 					}
 					try {
-						$res = $upserter->import($byId[$id]);
-						$res['created'] ? $created++ : $updated++;
+						$counts = self::tally($counts, $upserter->import($byId[$id]));
 					} catch (\Throwable $e) {
-						$failed++;
+						$counts['failed']++;
 					}
 				}
 			} catch (\RuntimeException $e) {
-				$failed = count($selected);
+				$counts['failed'] = count($selected);
 			}
 		}
 
-		wp_safe_redirect(add_query_arg(
-			[
-				'page' => self::SLUG,
-				'orimora_created' => $created,
-				'orimora_updated' => $updated,
-				'orimora_failed' => $failed,
-			],
-			admin_url('admin.php')
-		));
+		$args = ['page' => self::SLUG];
+		foreach (self::RESULT_ARGS as $arg => $counter) {
+			// The three original counters are always sent (they make the notice
+			// appear); the others only when something was skipped or reduced.
+			if ($counts[$counter] > 0 || in_array($counter, ['created', 'updated', 'failed'], true)) {
+				$args[$arg] = $counts[$counter];
+			}
+		}
+
+		wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
 		exit;
+	}
+
+	/**
+	 * Adds one import result to the counters. Pure, so it is unit-testable.
+	 *
+	 * @param array<string,int> $counts
+	 * @param array{postId:int|null, outcome:string, statusDowngraded:bool, termsSkipped:bool, mediaSkipped:bool} $result
+	 * @return array<string,int>
+	 */
+	public static function tally(array $counts, array $result): array
+	{
+		if ($result['outcome'] === DocumentUpserter::OUTCOME_DENIED) {
+			$counts['denied']++;
+			return $counts;
+		}
+
+		$counts[$result['outcome'] === DocumentUpserter::OUTCOME_CREATED ? 'created' : 'updated']++;
+		if ($result['statusDowngraded']) {
+			$counts['downgraded']++;
+		}
+		if ($result['termsSkipped']) {
+			$counts['noterms']++;
+		}
+		if ($result['mediaSkipped']) {
+			$counts['nomedia']++;
+		}
+
+		return $counts;
+	}
+
+	/**
+	 * The notice lines for a set of result counters: the summary first, then one
+	 * line per kind of permission-related skip. Plain text — the caller escapes.
+	 *
+	 * @param array<string,int> $counts
+	 * @return array<int,string>
+	 */
+	public static function resultLines(array $counts): array
+	{
+		$lines = [
+			sprintf(
+				/* translators: 1: created count, 2: updated count, 3: failed count */
+				__('Import done: %1$d created, %2$d updated, %3$d failed.', 'orimora-sync'),
+				$counts['created'] ?? 0,
+				$counts['updated'] ?? 0,
+				$counts['failed'] ?? 0
+			),
+		];
+
+		$notes = [
+			/* translators: %d: number of documents */
+			'denied' => __('Skipped for lack of permission: %d. You may not edit the existing post, or not create posts of the mapped post type.', 'orimora-sync'),
+			/* translators: %d: number of documents */
+			'downgraded' => __('Saved as “Pending review” instead of the mapped status: %d. You may not publish posts of that post type.', 'orimora-sync'),
+			/* translators: %d: number of documents */
+			'noterms' => __('Created without the mapped term: %d. You may not assign terms of that taxonomy.', 'orimora-sync'),
+			/* translators: %d: number of documents */
+			'nomedia' => __('Imported with images left at their original address: %d. You may not upload files to the media library.', 'orimora-sync'),
+		];
+		foreach ($notes as $counter => $text) {
+			if (($counts[$counter] ?? 0) > 0) {
+				$lines[] = sprintf($text, $counts[$counter]);
+			}
+		}
+
+		return $lines;
 	}
 
 	private function renderFlash(): void
@@ -233,21 +314,17 @@ final class ImportPage
 		if (!isset($_GET['orimora_created']) && !isset($_GET['orimora_updated']) && !isset($_GET['orimora_failed'])) {
 			return;
 		}
-		$created = isset($_GET['orimora_created']) ? (int) $_GET['orimora_created'] : 0;
-		$updated = isset($_GET['orimora_updated']) ? (int) $_GET['orimora_updated'] : 0;
-		$failed = isset($_GET['orimora_failed']) ? (int) $_GET['orimora_failed'] : 0;
 
-		$class = $failed > 0 ? 'notice-warning' : 'notice-success';
-		printf(
-			'<div class="notice %s is-dismissible"><p>%s</p></div>',
-			esc_attr($class),
-			esc_html(sprintf(
-				/* translators: 1: created count, 2: updated count, 3: failed count */
-				__('Import done: %1$d created, %2$d updated, %3$d failed.', 'orimora-sync'),
-				$created,
-				$updated,
-				$failed
-			))
-		);
+		$counts = [];
+		foreach (self::RESULT_ARGS as $arg => $counter) {
+			$counts[$counter] = isset($_GET[$arg]) ? absint(wp_unslash($_GET[$arg])) : 0;
+		}
+
+		$incomplete = $counts['failed'] + $counts['denied'] + $counts['downgraded'] + $counts['noterms'] + $counts['nomedia'];
+		echo '<div class="notice ' . esc_attr($incomplete > 0 ? 'notice-warning' : 'notice-success') . ' is-dismissible">';
+		foreach (self::resultLines($counts) as $line) {
+			echo '<p>' . esc_html($line) . '</p>';
+		}
+		echo '</div>';
 	}
 }

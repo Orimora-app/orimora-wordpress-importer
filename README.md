@@ -68,7 +68,13 @@ vendor/bin/phpunit tests/   # WP-free unit tests (MarkdownToBlocks, OrimoraClien
   read-only + published-only (enforced server-side), so it can neither write nor
   expose drafts.
 - Token is never logged or rendered. Admin actions are nonce- + capability-guarded
-  (connection: `manage_options`; import: `edit_posts`).
+  (connection and mapping: `manage_options`; import page: `edit_posts`).
+- An import does only what the importing user could do in WordPress directly. The
+  mapping is not a permission: creating needs the target post type's `edit_posts` +
+  `create_posts`, a mapped `publish`/`private` status needs its `publish_posts`
+  (otherwise the post is saved as `pending`), a re-import needs `edit_post` on that
+  post, the mapped term needs `assign_terms`, and sideloading images needs
+  `upload_files`. What was skipped or reduced is listed in the result notice.
 
 ## Field-ownership (design §4)
 
