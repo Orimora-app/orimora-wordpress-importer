@@ -8,6 +8,7 @@
  * Requires PHP:      8.2
  * Author:            Orimora
  * License:           MIT
+ * License URI:       https://opensource.org/licenses/MIT
  * Text Domain:       orimora-sync
  * Domain Path:       /languages
  *

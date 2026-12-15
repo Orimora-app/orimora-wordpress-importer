@@ -46,6 +46,58 @@ Features:
    under Orimora -> Mapping.
 5. Go to Orimora -> Import to browse the folder and import documents as drafts.
 
+== External services ==
+
+This plugin connects to one external service: the Orimora instance whose address
+you enter under Orimora -> Connection. That can be an instance you host yourself
+or one hosted for you; the plugin contacts no other Orimora server, and nothing is
+sent before a connection is configured. Whoever operates that instance is
+responsible for its terms of use and privacy policy. Orimora itself is described
+at https://orimora.com.
+
+What is sent to that instance, and when:
+
+* When an administrator opens Orimora -> Mapping, and when a user who may import
+  opens Orimora -> Import: a request for the list of shared folders
+  (`/api/v1/collections`) and, on the Import page, for the list of published
+  documents per folder (`/api/v1/documents`, with the folder id). These answers
+  are cached for two minutes.
+* When a user imports documents: the same document request with the bodies
+  included, and one download per image that an imported document references on
+  the Orimora instance.
+
+Every one of these requests carries the folder-share token you configured (as an
+`Authorization` header) and whatever WordPress adds to outgoing requests — by
+default a User-Agent with the WordPress version and your site address. No data
+about your visitors, users or posts is sent. The token is never sent along a
+redirect or to any other address.
+
+Images an imported document references on other hosts are downloaded from those
+hosts at import time, without the token. Those hosts see the request from your
+server. To turn image downloads off altogether, return false from the
+`orimora_sync_import_images` filter.
+
+Nothing is loaded from external servers on the front end: the Mermaid library
+that renders diagrams is shipped with the plugin.
+
+== Third-party code ==
+
+The plugin is MIT-licensed and bundles the following third-party code.
+
+* Mermaid 11.15.0 — `assets/vendor/mermaid-11.15.0.min.js` is the unmodified
+  `dist/mermaid.min.js` of the npm package `mermaid@11.15.0`. It is a minified
+  build; the human-readable source is at https://github.com/mermaid-js/mermaid
+  (tag `mermaid@11.15.0`). MIT License. The build contains Mermaid's own
+  dependencies (among them D3, DOMPurify, KaTeX, Cytoscape and dagre), each under
+  its own permissive licence as listed in that repository.
+* league/commonmark and the packages it requires (at the time of writing:
+  league/config, dflydev/dot-access-data, nette/schema, nette/utils,
+  psr/event-dispatcher, symfony/deprecation-contracts, symfony/polyfill-php80) —
+  in `vendor/` of the release zip, installed with Composer. BSD-3-Clause and MIT;
+  nette/schema and nette/utils are offered under BSD-3-Clause or GPL. Each package
+  ships its licence file in its `vendor/` directory, and
+  `vendor/composer/installed.json` lists the exact versions of a given zip.
+
 == Changelog ==
 
 = 0.4.0 =
