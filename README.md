@@ -90,3 +90,11 @@ vendor/bin/phpunit tests/   # WP-free unit tests (MarkdownToBlocks, OrimoraClien
 - **Async import:** offload upsert + image sideload to Action Scheduler for large folders.
 - **Image SSRF guard / re-import dedup:** restrict sideload to the configured Orimora
   origin; help clean up orphaned image duplicates left by WP's no-in-place-replace rule.
+
+## Contributing
+
+Contributions are welcome. Please read the
+[contributing guide](https://github.com/Orimora-app/.github/blob/main/CONTRIBUTING.md)
+first: open an issue before larger changes, target the `dev` branch and sign off
+your commits (`git commit -s`). Security issues are reported privately, see the
+[security policy](https://github.com/Orimora-app/.github/blob/main/SECURITY.md).
