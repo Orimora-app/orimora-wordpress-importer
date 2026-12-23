@@ -2,7 +2,6 @@
 # vendor/ is bundled into the release zip by .github/workflows/release.yml — never
 # committed and never installed by end users.
 /vendor/
-/composer.lock
 /build/
 .phpunit.result.cache
 .DS_Store
